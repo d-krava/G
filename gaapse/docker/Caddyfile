@@ -1,0 +1,9 @@
+# Local HTTPS reverse proxy for the GAAPSE webapp container.
+#
+# Hostname: set GAAPSE_HOST (default gaapse.gn.local) in compose.yaml or compose.env.
+# Trust Caddy's local CA once: caddy trust   (or install from docker/caddy/pki)
+
+{$GAAPSE_HOST:gaapse.gn.local} {
+	reverse_proxy webapp:80
+	tls internal
+}

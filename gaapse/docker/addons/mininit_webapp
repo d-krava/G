@@ -1,0 +1,35 @@
+#!/bin/bash
+#
+# GAAPSE container entrypoint: runtime personalization, minify, swagger, then Apache.
+#
+
+set -e
+
+APP_ROOT=/var/www/localhost/htdocs
+ENVFILE="${APP_ROOT}/.env"
+
+if [ ! -s "${ENVFILE}" ]; then
+    echo "config file not found: ${ENVFILE}" >&2
+    exit 2
+fi
+
+run_as_apache() {
+    su - apache -c "cd ${APP_ROOT} && ./bin/console.php $*"
+}
+
+# altchgpass_syno forces HOME=/home/www-data and ssh runs as the Apache user.
+# OpenSSH rejects the private key unless this tree is owned by that user and not group-writable.
+# A bind mount hides the image directory, so fix the mounted files on every start.
+if [ -d /home/www-data/.ssh ]; then
+    chown apache:apache /home/www-data
+    chmod 755 /home/www-data
+    chown -R apache:apache /home/www-data/.ssh
+    find /home/www-data/.ssh -type d -exec chmod 700 {} +
+    find /home/www-data/.ssh -type f -exec chmod 600 {} +
+fi
+
+run_as_apache app:personalize
+run_as_apache assets:minify
+run_as_apache app:swagger:generate -v
+
+exec /usr/sbin/httpd -DFOREGROUND

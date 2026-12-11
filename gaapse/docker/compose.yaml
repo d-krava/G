@@ -1,0 +1,105 @@
+# Minimal dev stack: GAAPSE webapp + Caddy (HTTPS + custom hostname).
+#
+# Prerequisites:
+#   1. cp custom/.env.example custom/.env  (set DOMAIN=https://gaapse.gn.local)
+#   2. cp custom/personalization.json.example custom/personalization.json
+#   3. Add to /etc/hosts:  127.0.0.1 gaapse.gn.local
+#   4. docker compose -f docker/compose.yaml up --build -d   # recommended (detached)
+#   5. docker compose -f docker/compose.yaml logs -f         # follow logs; Ctrl+C returns prompt
+#   6. docker compose -f docker/compose.yaml down              # stop stack
+#
+# Redis: included in the stack (redis-stack). In custom/.env use REDIS_*_SERVER='redis'.
+# Worker: scheduled console jobs via supercronic (CRON_* flags in custom/.env).
+# RedisInsight UI: http://127.0.0.1:8001 (optional host port via compose.env)
+#
+# Avoid bare `docker compose up` in the IDE terminal: Ctrl+C can leave the shell
+# attached even after containers stop. Use `-d` + `logs -f` + `down` instead.
+#
+# App URL: https://gaapse.gn.local
+# Trust local TLS once: docker compose -f docker/compose.yaml exec caddy caddy trust
+#
+# Xdebug: docker compose -f compose.yaml -f compose.debug.yaml up --build
+
+services:
+  webapp:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: runtime
+      args:
+        GIT_COMMIT: compose
+    image: gaapse-webapp.gir.num:compose
+    expose:
+      - "80"
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - ./custom/.env:/var/www/localhost/htdocs/.env:ro
+      - ./custom/personalization.json:/var/www/localhost/htdocs/personalization.json:ro
+      - gaapse-logs:/var/www/localhost/htdocs/var/logs
+      # SSH key for altchgpass_syno. Writable: the entrypoint fixes owner and mode.
+      - ${GAAPSE_SSH_DIR:-./custom/ssh}:/home/www-data/.ssh
+    depends_on:
+      redis:
+        condition: service_healthy
+    init: true
+    stop_grace_period: 10s
+    restart: "no"
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: worker
+      args:
+        GIT_COMMIT: compose
+    image: gaapse-worker.gir.num:compose
+    volumes:
+      - ./custom/.env:/var/www/localhost/htdocs/.env:ro
+      - ./custom/personalization.json:/var/www/localhost/htdocs/personalization.json:ro
+      - gaapse-logs:/var/www/localhost/htdocs/var/logs
+    depends_on:
+      redis:
+        condition: service_healthy
+    init: true
+    stop_grace_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis/redis-stack:latest
+    ports:
+      - "${REDIS_PUBLISH_PORT:-6379}:6379"
+      - "${REDIS_INSIGHT_PORT:-8001}:8001"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    init: true
+    stop_grace_period: 5s
+    restart: "no"
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "${GAAPSE_HTTP_PORT:-80}:80"
+      - "${GAAPSE_HTTPS_PORT:-443}:443"
+    environment:
+      GAAPSE_HOST: ${GAAPSE_HOST:-gaapse.gn.local}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - webapp
+    init: true
+    stop_grace_period: 5s
+    restart: "no"
+
+volumes:
+  gaapse-logs:
+  redis-data:
+  caddy-data:
+  caddy-config:

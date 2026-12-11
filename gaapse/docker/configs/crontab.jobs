@@ -1,0 +1,6 @@
+# GAAPSE worker job registry: ENV_FLAG|SCHEDULE|CONSOLE_COMMAND
+# Parsed by /opt/worker_entrypoint at container start.
+CRON_DEACTIVATE_USER|30 4 * * *|DeactivateUser
+CRON_ROBOT_LOGS_PURGE|30 2 * * *|RobotLogsPurge
+CRON_FLAG_INACTIVE_USERS|30 5 * * *|FlagAndDeactivateInactiveUser
+CRON_SYNCHRONIZE_PASTELL|0 3 * * *|SynchronizePastellAccountWithGaapse

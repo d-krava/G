@@ -1,0 +1,26 @@
+#!/bin/bash
+#
+# Run a GAAPSE console command as apache, with flock to skip overlapping runs.
+#
+
+set -e
+
+APP_ROOT=/var/www/localhost/htdocs
+
+if [ $# -lt 1 ]; then
+    echo "usage: run_cron_job COMMAND [args...]" >&2
+    exit 2
+fi
+
+COMMAND="$1"
+shift
+
+LOCK="/tmp/cron-${COMMAND}.lock"
+
+if [ $# -gt 0 ]; then
+    EXTRA_ARGS=$(printf ' %q' "$@")
+else
+    EXTRA_ARGS=""
+fi
+
+exec flock -n "${LOCK}" su - apache -c "cd ${APP_ROOT} && ./bin/console.php ${COMMAND}${EXTRA_ARGS}"

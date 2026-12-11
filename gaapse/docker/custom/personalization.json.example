@@ -1,0 +1,31 @@
+{
+  "inputs": [
+    {
+      "type": "css",
+      "templates_path": "css",
+      "output_path": "public/resources/css",
+      "templates": [
+        "*"
+      ]
+    }
+  ],
+  "data": {
+    "entity": "Gironde Num&eacute;rique",
+    "entity_url": "https://www.girondenumerique.fr/",
+    "entity_contact": "mailto:services@girondenumerique.fr",
+    "entity_favico": "girnum.ico",
+    "entity_logo": "logo.svg",
+    "service_name": "Gaapse",
+    "service_description": "Gestion d'authentification des adh&eacute;rents &agrave; la plateforme de service Gironde Num&eacute;rique",
+    "service_logo": "picto-gaapse-color.svg",
+    "service_logo_white": "picto-gaapse-white.svg",
+    "service_background_color": "rgb(2, 150, 90)",
+    "service_header_background_in_color": true,
+    "service_header_background_color": "#02965A",
+    "service_hosting": "Syndicat Mixte Gironde Num&eacute;rique",
+    "service_dpo_email": "rgpd@girondenumerique.fr",
+    "service_dpo_phone": "05 35 54 08 84",
+    "service_home_gemel": true,
+    "service_footer_gn": true
+  }
+}

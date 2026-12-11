@@ -1,0 +1,426 @@
+#!/bin/bash
+#
+
+set -e
+
+##########################################################
+# Build / push / run docker images for GAAPSE webapp + worker
+#
+# requires docker-ce (BuildKit enabled for release builds)
+#
+# Default build (-B): release images from GitLab (compositor stage).
+# Local build (-B -l): from checkout (for dev / Compose).
+#
+# -B builds two images: gaapse-webapp.gir.num and gaapse-worker.gir.num
+#
+##########################################################
+
+##########################################################
+# configurable defines
+##########################################################
+
+IMGNAME=gaapse-webapp.gir.num
+WORKER_IMGNAME=gaapse-worker.gir.num
+CONTNAME=gaapse-webapp
+
+TAG=$(date +"%y%m%d")
+SUBTAG=001
+
+# Image prefix for -P / -Dx (not the docker login host — use $CI_REGISTRY in CI).
+REGISTRY_PREFIX="${DOCKER_HUB_IMAGE_PREFIX:-gitlab.girondenumerique.fr:5050/girnumopensource/docker_hub}"
+
+GITURL="${GAAPSE_GIT_URL:-https://gitlab.girondenumerique.fr/GirNumOpenSource/gaapse.git}"
+GIT_REF="${GAAPSE_GIT_REF:-main}"
+HELP_CENTERS_GIT_URL="${HELP_CENTERS_GIT_URL:-https://gitlab.girondenumerique.fr/GirNumOpenSource/help-centers.git}"
+HELP_CENTERS_GIT_REF="${HELP_CENTERS_GIT_REF:-main}"
+HELP_CENTERS_SLUG="${HELP_CENTERS_SLUG:-gaapse}"
+HELP_CENTERS_ENABLED="${HELP_CENTERS_ENABLED:-1}"
+
+TOPDIR=$(cd "$(dirname "$0")" && pwd)
+REPO_ROOT=$(cd "${TOPDIR}/.." && pwd)
+APP_ROOT=/var/www/localhost/htdocs
+
+##########################################################
+# action functions
+##########################################################
+
+dockerBuildArgs() {
+    local imgname="$1"
+
+    DOCKER_BUILD_ARGS=(
+        -f "${TOPDIR}/Dockerfile"
+        --tag "${imgname}:${FULLTAG}"
+        "${REPO_ROOT}"
+    )
+
+    if [ -n "${CI_JOB_TOKEN:-}" ]; then
+        DOCKER_BUILD_ARGS+=(--secret "id=gitlab_token,env=CI_JOB_TOKEN")
+    elif [ -n "${GITLAB_TOKEN:-}" ]; then
+        DOCKER_BUILD_ARGS+=(--secret "id=gitlab_token,env=GITLAB_TOKEN")
+    fi
+
+    # Composer reads COMPOSER_AUTH JSON; accept a raw GitHub PAT as well.
+    if [ -z "${COMPOSER_AUTH:-}" ] && [ -n "${COMPOSER_GITHUB_TOKEN:-}" ]; then
+        COMPOSER_AUTH="$(printf '{"github-oauth":{"github.com":"%s"}}' "${COMPOSER_GITHUB_TOKEN}")"
+        export COMPOSER_AUTH
+    fi
+    if [ -n "${COMPOSER_AUTH:-}" ]; then
+        DOCKER_BUILD_ARGS+=(--secret "id=composer_auth,env=COMPOSER_AUTH")
+    fi
+
+    DOCKER_BUILD_ARGS+=(
+        --build-arg "HELP_CENTERS_GIT_URL=${HELP_CENTERS_GIT_URL}"
+        --build-arg "HELP_CENTERS_GIT_REF=${HELP_CENTERS_GIT_REF}"
+        --build-arg "HELP_CENTERS_SLUG=${HELP_CENTERS_SLUG}"
+        --build-arg "HELP_CENTERS_ENABLED=${HELP_CENTERS_ENABLED}"
+    )
+}
+
+doBuildImage() {
+    local imgname="$1"
+    local target="$2"
+    shift 2
+
+    if [ "${VERBOSE}" -eq 1 ]; then
+        echo "building ${imgname}:${FULLTAG} (target=${target})"
+    fi
+
+    dockerBuildArgs "${imgname}"
+    DOCKER_BUILDKIT=1 docker build \
+        "${DOCKER_BUILD_ARGS[@]}" \
+        --target "${target}" \
+        "$@"
+}
+
+doBuildLocal() {
+    GIT_COMMIT=$(git -C "${REPO_ROOT}" rev-parse --short HEAD 2>/dev/null || echo unknown)
+
+    if [ "${VERBOSE}" -eq 1 ]; then
+        echo "local build ${IMGNAME}:${FULLTAG} + ${WORKER_IMGNAME}:${FULLTAG} (GIT_COMMIT=${GIT_COMMIT})"
+    fi
+
+    doBuildImage "${IMGNAME}" runtime \
+        --build-arg "GIT_COMMIT=${GIT_COMMIT}"
+    doBuildImage "${WORKER_IMGNAME}" worker \
+        --build-arg "GIT_COMMIT=${GIT_COMMIT}"
+}
+
+doBuildRelease() {
+    if [ -n "${CI_COMMIT_TAG:-}" ]; then
+        GIT_REF="${CI_COMMIT_SHA:-${CI_COMMIT_TAG}}"
+    fi
+
+    if [ -z "${CI_JOB_TOKEN:-}" ] && [ -z "${GITLAB_TOKEN:-}" ]; then
+        echo "Release build (-B) clones the private GitLab repo inside Docker and needs credentials." >&2
+        echo "" >&2
+        echo "Choose one:" >&2
+        echo "  ./builder -B -l     build from your local checkout (no clone, for dev)" >&2
+        echo "  export GITLAB_TOKEN=<personal-access-token>   # scope: read_repository" >&2
+        echo "  ./builder -B          then retry" >&2
+        echo "" >&2
+        echo "In GitLab CI (tag pipeline), CI_JOB_TOKEN is injected automatically." >&2
+        exit 2
+    fi
+
+    if [ "${VERBOSE}" -eq 1 ]; then
+        echo "release build ${IMGNAME}:${FULLTAG} + ${WORKER_IMGNAME}:${FULLTAG} (GIT_REF=${GIT_REF})"
+        if [ -n "${CI_JOB_TOKEN:-}" ]; then
+            echo "auth: CI_JOB_TOKEN (BuildKit secret)"
+        else
+            echo "auth: GITLAB_TOKEN (BuildKit secret)"
+        fi
+    fi
+
+    doBuildImage "${IMGNAME}" runtime-release \
+        --build-arg "GAAPSE_GIT_URL=${GITURL}" \
+        --build-arg "GAAPSE_GIT_REF=${GIT_REF}"
+    doBuildImage "${WORKER_IMGNAME}" worker-release \
+        --build-arg "GAAPSE_GIT_URL=${GITURL}" \
+        --build-arg "GAAPSE_GIT_REF=${GIT_REF}"
+}
+
+doBuild() {
+    if [ "${LOCAL}" -eq 1 ]; then
+        doBuildLocal
+    else
+        doBuildRelease
+    fi
+}
+
+doHadolint() {
+    local dockerfile="${TOPDIR}/Dockerfile"
+    local config="${REPO_ROOT}/.hadolint.yaml"
+
+    if command -v hadolint >/dev/null 2>&1 && hadolint -v >/dev/null 2>&1; then
+        hadolint -c "${config}" "${dockerfile}"
+    else
+        echo "using docker image hadolint/hadolint"
+        docker run --rm -i \
+            -v "${dockerfile}:/Dockerfile:ro" \
+            -v "${config}:/.hadolint.yaml:ro" \
+            hadolint/hadolint hadolint -c /.hadolint.yaml /Dockerfile
+    fi
+}
+
+doDive() {
+    DIVE_IMAGE="${DIVE_IMAGE:-wagoodman/dive:latest}"
+
+    diveOne() {
+        local image="$1"
+        if ! docker image inspect "${image}" >/dev/null 2>&1; then
+            echo "image not found locally: ${image}" >&2
+            echo "build first: ./builder -B -l -t ${TAG} -s ${SUBTAG}" >&2
+            exit 2
+        fi
+        if [ "${VERBOSE}" -eq 1 ]; then
+            echo "dive --ci ${image}"
+        fi
+        if command -v dive >/dev/null 2>&1; then
+            dive --ci "${image}"
+        else
+            echo "using docker image ${DIVE_IMAGE}"
+            docker run --rm \
+                -v /var/run/docker.sock:/var/run/docker.sock \
+                "${DIVE_IMAGE}" \
+                --ci "${image}"
+        fi
+    }
+
+    diveOne "${IMGNAME}:${FULLTAG}"
+    diveOne "${WORKER_IMGNAME}:${FULLTAG}"
+}
+
+pushImage() {
+    local imgname="$1"
+
+    docker image tag "${imgname}:${FULLTAG}" "${REGISTRY_PREFIX}/${imgname}:${FULLTAG}"
+    docker image push "${REGISTRY_PREFIX}/${imgname}:${FULLTAG}"
+}
+
+doPush() {
+    pushImage "${IMGNAME}"
+    pushImage "${WORKER_IMGNAME}"
+}
+
+doPromoteLatest() {
+    if [ -z "${TAG}" ]; then
+        echo "promote requires -t TAG (e.g. v2.0.0)" >&2
+        exit 2
+    fi
+
+    promoteOne() {
+        local imgname="$1"
+        local src="${REGISTRY_PREFIX}/${imgname}:${FULLTAG}"
+        local dst="${REGISTRY_PREFIX}/${imgname}:latest"
+
+        docker pull "${src}"
+        docker tag "${src}" "${dst}"
+        docker push "${dst}"
+        echo "promoted ${src} -> ${dst}"
+    }
+
+    promoteOne "${IMGNAME}"
+    promoteOne "${WORKER_IMGNAME}"
+}
+
+doRun() {
+    if [ ! -s "${TOPDIR}/custom/.env" ]; then
+        echo "missing ${TOPDIR}/custom/.env — copy docker/custom/.env.example first" >&2
+        exit 2
+    fi
+
+    if [ ! -s "${TOPDIR}/custom/personalization.json" ]; then
+        echo "missing ${TOPDIR}/custom/personalization.json — copy docker/custom/personalization.json.example first" >&2
+        exit 2
+    fi
+
+    docker run -it -d \
+        --publish 8080:80 \
+        --add-host=host.docker.internal:host-gateway \
+        -v "${TOPDIR}/custom/.env:${APP_ROOT}/.env:ro" \
+        -v "${TOPDIR}/custom/personalization.json:${APP_ROOT}/personalization.json:ro" \
+        -v gaapse-logs:"${APP_ROOT}/var/logs" \
+        --name "${CONTNAME}" \
+        "${IMGNAME}:${FULLTAG}"
+}
+
+doKill() {
+    docker container stop "${CONTNAME}" 2>/dev/null || true
+    docker container rm "${CONTNAME}" 2>/dev/null || true
+}
+
+doDelete() {
+    docker image rm "${IMGNAME}:${FULLTAG}" 2>/dev/null || true
+    docker image rm "${WORKER_IMGNAME}:${FULLTAG}" 2>/dev/null || true
+
+    if [ "${FULLDEL}" -eq 1 ]; then
+        docker image rm "${REGISTRY_PREFIX}/${IMGNAME}:${FULLTAG}" 2>/dev/null || true
+        docker image rm "${REGISTRY_PREFIX}/${IMGNAME}:latest" 2>/dev/null || true
+        docker image rm "${REGISTRY_PREFIX}/${WORKER_IMGNAME}:${FULLTAG}" 2>/dev/null || true
+        docker image rm "${REGISTRY_PREFIX}/${WORKER_IMGNAME}:latest" 2>/dev/null || true
+    fi
+}
+
+##########################################################
+# general functions
+##########################################################
+
+usage() {
+    echo "builder -B -P -L -R -K -D -H -I [-l] [-n image_name] [-t tag] [-s subtag] [-g giturl] [-v]"
+    echo "where :"
+    echo "  -B : build webapp + worker images in local docker (release from GitLab by default)"
+    echo "  -P : tag and push versioned webapp + worker images (no :latest)"
+    echo "  -L : promote an existing registry tag to :latest (pull + retag + push)"
+    echo "  -R : run the built webapp image in a test container (http://localhost:8080)"
+    echo "  -K : stop and remove the test container"
+    echo "  -D : delete the local webapp + worker images"
+    echo "  -H : run hadolint on Dockerfile"
+    echo "  -I : run dive on built webapp + worker images (local dive or ${DIVE_IMAGE:-wagoodman/dive:latest})"
+    echo ""
+    echo "  -l : with -B, build from local checkout (runtime + worker) instead of Git clone"
+    echo "  -n image_name : webapp image name, default = ${IMGNAME}"
+    echo "  -t tag        : image tag, default = ${TAG}"
+    echo "  -s subtag     : image subtag, default = ${SUBTAG}"
+    echo "  -g giturl     : Git URL for release build, default = ${GITURL}"
+    echo "  -x            : with -D, also remove registry-tagged local copies"
+    echo "  -v            : verbose"
+    echo ""
+    echo "Images:"
+    echo "  webapp : ${IMGNAME} (Apache)"
+    echo "  worker : ${WORKER_IMGNAME} (supercronic)"
+    echo ""
+    echo "Registry env (optional):"
+    echo "  DOCKER_HUB_IMAGE_PREFIX   image prefix for -P / -Dx, default = ${REGISTRY_PREFIX}"
+    echo ""
+    echo "Release build env (optional):"
+    echo "  GAAPSE_GIT_URL   Git clone URL"
+    echo "  GAAPSE_GIT_REF   branch, tag, or commit (default main; CI uses CI_COMMIT_TAG)"
+    echo "  HELP_CENTERS_GIT_URL   help-centers clone URL (online help Markdown + images)"
+    echo "  HELP_CENTERS_GIT_REF   help-centers branch or tag (default main)"
+    echo "  HELP_CENTERS_SLUG      folder under help-centers repo (default gaapse)"
+    echo "  HELP_CENTERS_ENABLED   1/true to clone at build, 0/false to keep bundled content/help"
+    echo "  CI_JOB_TOKEN           used automatically in GitLab CI for private clone"
+    echo ""
+    echo "Composer GitHub auth (optional, avoids codeload 429):"
+    echo "  COMPOSER_GITHUB_TOKEN   GitHub PAT (preferred)"
+    echo "  COMPOSER_AUTH           Composer auth JSON (used if already set)"
+    exit 1
+}
+
+##########################################################
+# PARSE ARGS
+##########################################################
+
+BUILD=0
+PUSH=0
+PROMOTE=0
+RUN=0
+KILL=0
+DELETE=0
+HADOLINT=0
+DIVE=0
+LOCAL=0
+FULLDEL=0
+DOSOMETHING=0
+VERBOSE=0
+
+while [ "${OPTIND}" -le "$#" ]; do
+    getopts "BPLRKDHIln:t:s:g:xv" OPT
+    case "${OPT}" in
+        B) BUILD=1; DOSOMETHING=1 ;;
+        P) PUSH=1; DOSOMETHING=1 ;;
+        L) PROMOTE=1; DOSOMETHING=1 ;;
+        R) RUN=1; DOSOMETHING=1 ;;
+        K) KILL=1; DOSOMETHING=1 ;;
+        D) DELETE=1; DOSOMETHING=1 ;;
+        H) HADOLINT=1; DOSOMETHING=1 ;;
+        I) DIVE=1; DOSOMETHING=1 ;;
+        l) LOCAL=1 ;;
+        n) IMGNAME=${OPTARG} ;;
+        t) TAG=${OPTARG} ;;
+        s) SUBTAG=${OPTARG} ;;
+        g) GITURL=${OPTARG} ;;
+        x) FULLDEL=1 ;;
+        v) VERBOSE=1 ;;
+        *) usage ;;
+    esac
+done
+
+if [ "${DOSOMETHING}" -eq 0 ]; then
+    usage
+fi
+
+if [ -n "${TAG}" ] && [ -n "${SUBTAG}" ]; then
+    FULLTAG="${TAG}.${SUBTAG}"
+elif [ -n "${TAG}" ]; then
+    FULLTAG=${TAG}
+elif [ -n "${SUBTAG}" ]; then
+    FULLTAG=${SUBTAG}
+else
+    FULLTAG=notag
+fi
+
+##########################################################
+# MAIN
+##########################################################
+
+if [ "${VERBOSE}" -eq 1 ]; then
+    echo "requested operations:"
+    [ "${BUILD}" -eq 1 ] && echo " - build"
+    [ "${HADOLINT}" -eq 1 ] && echo " - hadolint"
+    [ "${DIVE}" -eq 1 ] && echo " - dive"
+    [ "${PUSH}" -eq 1 ] && echo " - push"
+    [ "${PROMOTE}" -eq 1 ] && echo " - promote latest"
+    [ "${RUN}" -eq 1 ] && echo " - run"
+    [ "${KILL}" -eq 1 ] && echo " - kill"
+    [ "${DELETE}" -eq 1 ] && echo " - delete"
+    echo "parameters:"
+    echo " - IMGNAME = ${IMGNAME}"
+    echo " - WORKER_IMGNAME = ${WORKER_IMGNAME}"
+    echo " - FULLTAG = ${FULLTAG}"
+    echo " - REGISTRY_PREFIX = ${REGISTRY_PREFIX}"
+    echo " - LOCAL = ${LOCAL}"
+    echo " - GITURL = ${GITURL}"
+    echo " - GIT_REF = ${GIT_REF}"
+    echo " - HELP_CENTERS_GIT_URL = ${HELP_CENTERS_GIT_URL}"
+    echo " - HELP_CENTERS_GIT_REF = ${HELP_CENTERS_GIT_REF}"
+    echo " - HELP_CENTERS_SLUG = ${HELP_CENTERS_SLUG}"
+    echo " - HELP_CENTERS_ENABLED = ${HELP_CENTERS_ENABLED}"
+    if [ -n "${COMPOSER_AUTH:-}" ] || [ -n "${COMPOSER_GITHUB_TOKEN:-}" ]; then
+        echo " - COMPOSER_GITHUB_TOKEN/COMPOSER_AUTH = set (BuildKit secret)"
+    else
+        echo " - COMPOSER_GITHUB_TOKEN/COMPOSER_AUTH = unset"
+    fi
+fi
+
+if [ "${BUILD}" -eq 1 ]; then
+    doBuild
+fi
+
+if [ "${HADOLINT}" -eq 1 ]; then
+    doHadolint
+fi
+
+if [ "${DIVE}" -eq 1 ]; then
+    doDive
+fi
+
+if [ "${PUSH}" -eq 1 ]; then
+    doPush
+fi
+
+if [ "${PROMOTE}" -eq 1 ]; then
+    doPromoteLatest
+fi
+
+if [ "${RUN}" -eq 1 ]; then
+    doRun
+fi
+
+if [ "${KILL}" -eq 1 ]; then
+    doKill
+fi
+
+if [ "${DELETE}" -eq 1 ]; then
+    doDelete
+fi

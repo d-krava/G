@@ -1,0 +1,18 @@
+# Compose override: Xdebug-enabled webapp image (dev target).
+#
+# Usage:
+#   docker compose -f compose.yaml -f compose.debug.yaml up --build
+#   docker compose -f compose.yaml -f compose.debug.yaml --env-file compose.env up --build
+#
+# IDE: listen on port 9003, map /var/www/localhost/htdocs → repository root.
+# Trigger debugging with the Xdebug browser extension or XDEBUG_TRIGGER=1 in compose.env.
+
+services:
+  webapp:
+    build:
+      target: dev
+    image: gaapse-webapp.gir.num:compose-debug
+    environment:
+      PHP_IDE_CONFIG: ${PHP_IDE_CONFIG:-serverName=gaapse.gn.local}
+      XDEBUG_MODE: ${XDEBUG_MODE:-debug,develop}
+      XDEBUG_TRIGGER: ${XDEBUG_TRIGGER:-}
