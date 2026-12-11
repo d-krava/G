@@ -1,0 +1,135 @@
+#!/bin/bash
+#
+
+##########################################################
+# Alternative change password script
+# SYNOLOGY module
+#
+# d.roche@girondenumerique.fr
+#
+# version 20181116
+# version 20240731    kludge for synoAD
+#
+##########################################################
+
+##########################################################
+# force ENV because of apache
+##########################################################
+
+PATH=/bin:/usr/bin:/usr/local/bin:/sbin:/usr/sbin:/usr/local/sbin:/opt/miscbin:.
+HOME=/home/www-data
+#HOME=/home/local/apache
+LOGNAME=www-data
+USER=www-data
+export PATH HOME LOGNAME USER
+
+##########################################################
+# config
+##########################################################
+
+VERBOZ=1
+
+echo $* >> /tmp/altchgpass_syno.log
+
+##########################################################
+# functions
+##########################################################
+
+usage () {
+  echo "usage :"
+  echo "   altchgpass_syno -s syno -d domain -l login -p newpasswd"
+  echo "where :"
+  echo "   -s : name.or.ip of syno server"
+  echo "   -d : domain"
+  echo "   -l : login"
+  echo "   -p : new passwd"
+  exit 1
+}
+
+##########################################################
+# PARSE ARGS
+##########################################################
+  
+DOMAIN=""
+LOGNAME=""
+NPASSWD=""
+SYNO=""
+
+while [ ${OPTIND} -le $# ] 
+do
+    getopts "d:l:p:s:" OPT
+    case ${OPT} in 
+    "d" )
+       DOMAIN=${OPTARG}
+       ;;
+    "l" )
+       LOGNAME=${OPTARG}
+       ;;
+    "p" )
+       NPASSWD=${OPTARG}
+       ;;
+    "s" )
+       SYNO=${OPTARG}
+       ;;
+    * ) 
+       usage
+       ;;
+    esac
+done
+
+if [ "${SYNO}" = "" -o  "${LOGNAME}" = "" -o "${NPASSWD}" = "" ]
+then
+    if [ ${VERBOZ} -eq 1 ]
+    then
+	echo " ERR bad args for syno, aborting" 
+    fi
+fi
+
+##########################################################
+# DO IT 
+##########################################################
+
+if [ ${VERBOZ} -eq 1 ]
+then
+    echo " changing for syno: ${SYNO}" 
+fi
+
+# AWFULL KLUDGE,  should be refactored at .env level
+# with  list  : server -> script
+
+if [ "${SYNO}" = "slo24ad" ]
+then
+
+    ssh -nx root@${SYNO} "/usr/local/bin/samba-tool user show ${LOGNAME}" > /tmp/acps_$$_1.txt
+    if [ -s /tmp/acps_$$_1.txt ]
+    then
+	ssh -nx root@${SYNO} "/usr/local/bin/samba-tool user setpassword --filter=samaccountname=${LOGNAME} --newpassword \"${NPASSWD}\"" 	
+
+    else
+	if [ ${VERBOZ} -eq 1 ]
+	then
+	    echo " ERR user not found" 
+	fi
+    fi
+
+else     # normal part of the kludge
+
+    ssh -nx root@${SYNO} "/usr/syno/sbin/synouser --enum local" > /tmp/acps_$$_1.txt
+    grep -qw ${LOGNAME} /tmp/acps_$$_1.txt
+    if [ $? -eq 0 ]
+    then
+	ssh -nx root@${SYNO} "/usr/syno/sbin/synouser --setpw ${LOGNAME} \"${NPASSWD}\"" 
+    else
+	if [ ${VERBOZ} -eq 1 ]
+	then
+	    echo " ERR user not found" 
+	fi
+    fi
+
+fi       #  end of kludge
+   
+##########################################################
+# final cleaning
+##########################################################
+
+rm -f /tmp/acps_$$_*
