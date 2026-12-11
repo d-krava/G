@@ -1,0 +1,254 @@
+.podoc footer .picto-app {
+    background-image: url(../img/picto-podoc-color.svg);
+}
+
+.gaapse footer .picto-app {
+    background-image: url(../img/picto-gaapse-color.svg);
+}
+
+.bornevisio footer .picto-app {
+    background-image: url(../img/picto-bornevisio-color.svg);
+}
+
+.gemel footer .picto-app {
+    background-image: url(../img/picto-gemel-color.svg);
+}
+
+.comclic footer .picto-app {
+    background-image: url(../img/picto-comclic-color.svg);
+}
+
+.apiopendata footer .picto-app {
+    background-image: url(../img/picto-apiopendata-color.svg);
+}
+
+.blog footer .picto-app {
+    background-image: url(../img/picto-blog-color.svg);
+}
+
+.bureaudelagent footer .picto-app {
+    background-image: url(../img/picto-bureaudelagent-color.svg);
+}
+
+.donneescitoyennes footer .picto-app {
+    background-image: url(../img/picto-donneescitoyennes-color.svg);
+}
+
+.mailsecours footer .picto-app {
+    background-image: url(../img/picto-mailsecours-color.svg);
+}
+
+.reducteururl footer .picto-app {
+    background-image: url(../img/picto-reducteururl-color.svg);
+}
+
+.reporting footer .picto-app {
+    background-image: url(../img/picto-reporting-color.svg);
+}
+
+.servicespublics33 footer .picto-app {
+    background-image: url(../img/picto-servicespublics33-color.svg);
+}
+
+.signclic footer .picto-app {
+    background-image: url(../img/picto-signclic-color.svg);
+}
+
+.visa footer .picto-app {
+    background-image: url(../img/picto-visa-color.svg);
+}
+
+.visio footer .picto-app {
+    background-image: url(../img/picto-visio-color.svg);
+}
+
+.donneescitoyennes footer .picto-app {
+    background-image: url(../img/picto-donneescitoyennes-color.svg);
+}
+
+footer .picto-app {
+    width: 45px;
+    height: 45px;
+    border-radius: 8px;
+    background-position: center;
+    background-size: contain;
+    background-repeat: no-repeat
+}
+
+footer {
+    font-family: 'Marianne', sans-serif;
+    font-size: 14px;
+    position: static
+}
+
+footer h2 {
+    line-height: 1.2;
+}
+
+footer p {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+footer {
+    border-top: 2px solid #000000;
+}
+
+footer .connexion {
+    font-weight: 500;
+}
+
+footer .brand {
+    letter-spacing: 1px;
+}
+
+footer a {
+    background-image: none !important;
+}
+
+footer .brand h2 {
+    font-size: 14px;
+    margin: 0;
+    text-transform: uppercase;
+}
+
+footer nav {
+    line-height: 1;
+    border-top: 1px solid #DDDDDD;
+    color: #666666;
+    font-size: 12px;
+    padding-top: 30px;
+    margin-top: 30px;
+}
+
+footer nav ul {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 10px
+}
+
+footer nav ul li a {
+    color: #666666;
+    border-left: 1px solid #DDDDDD;
+    padding: 0 8px;
+}
+
+footer nav ul:first-child li:first-child a {
+    border: 0;
+    padding-left: 0;
+}
+
+footer .mentions {
+    font-size: 12px;
+    color: #666666;
+}
+
+footer .mentions .mention {
+    color: #666666;
+    border-left: 1px solid #DDDDDD;
+    padding: 0 8.5px;
+}
+
+footer .mentions span.mention {
+    border: 0;
+    padding-left: 0;
+}
+
+@media (max-width: 991px) {
+    footer .mentions .mention:first-child {
+        border: 0;
+        padding-left: 0;
+    }
+
+    footer nav ul li:first-child a {
+        border: 0;
+        padding-left: 0;
+    }
+}
+
+@media (max-width: 767px) {
+    footer nav {
+        padding-top: 5px;
+        margin-top: 20px;
+    }
+}
+
+footer .order-3 {
+    order: 3;
+}
+
+footer .text-right {
+    text-align: right !important;
+}
+
+footer .position-relative {
+    position: relative !important;
+}
+
+footer .position-absolute {
+    position: absolute !important;
+}
+
+footer .d-flex {
+    display: flex !important;
+}
+
+footer .d-block {
+    display: block !important;
+}
+
+footer .d-none {
+    display: none !important;
+}
+
+footer .flex-wrap {
+    flex-wrap: wrap !important;
+}
+
+footer .align-items-center {
+    align-items: center !important;
+}
+
+footer .justify-content-center {
+    justify-content: center !important;
+}
+
+footer .justify-content-end {
+    justify-content: flex-end !important;
+}
+
+@media (min-width: 768px) {
+    footer .d-md-block {
+        display: block !important;
+    }
+
+    footer .d-md-none {
+        display: none !important;
+    }
+
+    footer .d-md-flex {
+        display: flex !important;
+    }
+
+    footer .order-md-2 {
+        order: 2;
+    }
+
+    footer .d-md-inline {
+        display: inline !important;
+    }
+
+    footer .text-md-right {
+        text-align: right !important;
+    }
+
+    footer .align-items-md-center {
+        align-items: center !important;
+    }
+}
+
+@media (min-width: 1200px) {
+    footer .fr-mb-lg-0 {
+        margin-bottom: 0 !important;
+    }
+}

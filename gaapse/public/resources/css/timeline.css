@@ -1,0 +1,259 @@
+ul.timeline {
+    --col-gap: 2rem;
+    --row-gap: 2rem;
+    --line-w: 0.25rem;
+    --bgColor: var(--background-default-grey, #fff);
+    display: grid;
+    grid-template-columns: var(--line-w) 1fr;
+    grid-auto-columns: max-content;
+    column-gap: var(--col-gap);
+    list-style: none;
+    margin-inline: auto;
+}
+
+/* line */
+ul.timeline::before {
+    content: "";
+    grid-column: 1;
+    grid-row: 1 / span 20;
+    background: rgb(225, 225, 225);
+    border-radius: calc(var(--line-w) / 2);
+}
+
+/* columns*/
+
+/* row gaps */
+ul.timeline>li:not(:last-child) {
+    margin-bottom: var(--row-gap);
+}
+
+/* card */
+ul.timeline li {
+    grid-column: 2;
+    --inlineP: 1.5rem;
+    margin-inline: var(--inlineP);
+    grid-row: span 2;
+    display: grid;
+    grid-template-rows: min-content min-content min-content;
+}
+
+/* date */
+ul.timeline li .timeline-title {
+    --dateH: 3rem;
+    height: var(--dateH);
+    margin-inline: calc(var(--inlineP) * -1);
+    background-color: var(--accent-color);
+    color: white;
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 1.5rem;
+    position: relative;
+    border-radius: calc(var(--dateH) / 2) 0 0 calc(var(--dateH) / 2);
+    margin-bottom: 15px;
+}
+
+/* date flap */
+ul.timeline li .timeline-title::before {
+    content: "";
+    width: var(--inlineP);
+    aspect-ratio: 1;
+    background: var(--accent-color);
+    background-image: linear-gradient(rgba(0, 0, 0, 0.2) 100%, transparent);
+    position: absolute;
+    top: 100%;
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    right: 0;
+}
+
+/* circle */
+ul.timeline li .timeline-title::after {
+    content: "";
+    position: absolute;
+    width: 2rem;
+    aspect-ratio: 1;
+    background: var(--bgColor);
+    border: 0.3rem solid var(--accent-color);
+    border-radius: 50%;
+    top: 50%;
+    transform: translate(50%, -50%);
+    right: calc(100% + var(--col-gap) + var(--line-w) / 2);
+}
+
+/* title description */
+ul.timeline li .title,
+ul.timeline li .description {
+    background: var(--bgColor);
+    position: relative;
+}
+
+ul.timeline li .title {
+    overflow: hidden;
+    padding-block-start: 1.5rem;
+    padding-block-end: 1rem;
+    font-weight: 500;
+}
+
+ul.timeline li .description {
+    padding-block-end: 1.5rem;
+}
+
+/* shadows */
+ul.timeline li .title::before,
+ul.timeline li .description::before {
+    content: "";
+    position: absolute;
+    width: 90%;
+    height: 0.5rem;
+    background: rgba(0, 0, 0, 0.5);
+    left: 50%;
+    border-radius: 50%;
+    filter: blur(4px);
+    transform: translate(-50%, 50%);
+}
+
+ul.timeline li .title::before {
+    bottom: calc(100% + 0.125rem);
+}
+
+ul.timeline li .description::before {
+    z-index: -1;
+    bottom: 0.25rem;
+}
+
+@media (min-width: 40rem) {
+    ul.timeline {
+        grid-template-columns: 1fr var(--line-w) 1fr;
+    }
+
+    ul.timeline::before {
+        grid-column: 2;
+    }
+
+    ul.timeline li:nth-child(odd) {
+        grid-column: 1;
+    }
+
+    ul.timeline li:nth-child(even) {
+        grid-column: 3;
+    }
+
+    /* start second card */
+    ul.timeline li:nth-child(2) {
+        grid-row: 2/4;
+    }
+
+    ul.timeline li:nth-child(odd) .timeline-title::before {
+        clip-path: polygon(0 0, 100% 0, 100% 100%);
+        left: 0;
+    }
+
+    ul.timeline li:nth-child(odd) .timeline-title::after {
+        transform: translate(-50%, -50%);
+        left: calc(100% + var(--col-gap) + var(--line-w) / 2);
+    }
+
+    ul.timeline li:nth-child(odd) .timeline-title {
+        border-radius: 0 calc(var(--dateH) / 2) calc(var(--dateH) / 2) 0;
+    }
+}
+
+/* Release notes: one scale. Headings, ordered lists and table cells otherwise inherit the page size. */
+ul.timeline.timeline--releases li .description {
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+ul.timeline.timeline--releases li .description h1 {
+    font-size: 1.333em;
+    text-align: start;
+    line-height: 1.5;
+    margin-block: 1em 0.5em;
+}
+
+ul.timeline.timeline--releases li .description h2,
+ul.timeline.timeline--releases li .description h3 {
+    font-size: 1.166em;
+    margin-block: 1em 0.5em;
+    line-height: 1.5;
+}
+
+ul.timeline.timeline--releases li .description p,
+ul.timeline.timeline--releases li .description li,
+ul.timeline.timeline--releases li .description td,
+ul.timeline.timeline--releases li .description th {
+    font-size: 1em;
+    line-height: 1.5;
+    margin-bottom: 0;
+}
+
+ul.timeline.timeline--releases li .description strong,
+ul.timeline.timeline--releases li .description code {
+    font-size: inherit;
+}
+
+ul.timeline.timeline--releases li .description hr {
+    margin-block-start: 1rem;
+    padding-block-end: 0.25rem;
+}
+
+ul.timeline.timeline--releases li .description table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    word-break: break-word;
+    font-size: 1em;
+    line-height: 1.5;
+    margin-block: 1rem;
+}
+
+ul.timeline.timeline--releases li .description th,
+ul.timeline.timeline--releases li .description td {
+    word-break: break-word;
+    border: 1px solid oklch(90% 0 0deg);
+    padding-block: 0.4rem;
+    padding-inline: 0.6rem;
+    text-align: start;
+    vertical-align: top;
+    font-weight: 400;
+}
+
+ul.timeline.timeline--releases li .description thead th {
+    background-color: oklch(97% 0 0deg);
+    font-weight: 700;
+}
+
+/* ul.timeline li is a grid card; nested lists must leave that layout. */
+ul.timeline li .description ul,
+ul.timeline li .description ol {
+    display: block;
+    margin-block: 0.5rem;
+    margin-inline: 0 0;
+    padding-inline-start: 1.5rem;
+    inline-size: auto;
+    grid-template-columns: none;
+    column-gap: normal;
+}
+
+ul.timeline li .description ul li,
+ul.timeline li .description ol li {
+    display: list-item;
+    margin: 0;
+    grid-column: auto;
+    grid-row: auto;
+}
+
+ul.timeline.timeline--releases li .description ul {
+    list-style: none;
+    padding-inline-start: 0;
+}
+
+ul.timeline.timeline--releases li .description ul ul {
+    list-style: square;
+    padding-inline-start: 1.5rem;
+}
+
+ul.timeline.timeline--releases li .description ol {
+    list-style: decimal;
+}

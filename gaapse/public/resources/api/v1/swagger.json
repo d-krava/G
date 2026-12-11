@@ -1,0 +1,1049 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "API Gaapse Gironde Numérique",
+        "description": "Service API Gaapse du syndicat mixte Gironde Numérique.",
+        "license": {
+            "name": "Apache 2.0",
+            "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        "version": "1.2.0"
+    },
+    "servers": [
+        {
+            "url": "https://gaapse-local.girondenumerique.fr/api/v1",
+            "description": "Environnement de production du service API Gaapse de Gironde Numérique"
+        }
+    ],
+    "paths": {
+        "/collectivite": {
+            "get": {
+                "tags": [
+                    "Collectivité"
+                ],
+                "summary": "Service de récupération de la liste des collectivités",
+                "description": "Service de récupération de la liste des collectivités référencées sur le serveur OpenLDAP du syndicat mixte Gironde Numérique.",
+                "operationId": "getOrganizations",
+                "responses": {
+                    "200": {
+                        "description": "Succès, liste des collectivités récupérée.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                },
+                                "example": {
+                                    "code": 200,
+                                    "message": "Liste des collectivités récupérées.",
+                                    "success": true,
+                                    "results": [
+                                        "exemple.fr",
+                                        "autre-collectivite.fr"
+                                    ],
+                                    "time": 35
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Informations d'authentification invalides."
+                    },
+                    "403": {
+                        "description": "Vous n'êtes pas autorisé à accéder à cette ressource."
+                    },
+                    "404": {
+                        "description": "Service introuvable ou non implémenté."
+                    },
+                    "500": {
+                        "description": "Une erreur interne s'est produite lors du traitement de votre requête."
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Collectivité"
+                ],
+                "summary": "Service de création d'une collectivité",
+                "description": "Service de création d'une collectivité sur le serveur OpenLDAP du syndicat mixte Gironde Numérique régi par l'application GAAPSE. Le numéro SIRET est obligatoire.",
+                "operationId": "addOrganization",
+                "requestBody": {
+                    "description": "Collectivité à créer",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "organization",
+                                    "executor"
+                                ],
+                                "properties": {
+                                    "organization": {
+                                        "required": [
+                                            "name",
+                                            "siret"
+                                        ],
+                                        "properties": {
+                                            "name": {
+                                                "description": "Nom de domaine de la collectivité",
+                                                "type": "string",
+                                                "example": "exemple.fr"
+                                            },
+                                            "siret": {
+                                                "description": "Numéro SIRET (14 chiffres)",
+                                                "type": "string",
+                                                "example": "12345678901234"
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    "executor": {
+                                        "description": "L'identifiant avec @domain de l'exécutant (Administrateur GN).",
+                                        "type": "string",
+                                        "example": "p.nom@ma-collectivite.fr"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Succès, la collectivité a bien été créée.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                },
+                                "example": {
+                                    "code": 201,
+                                    "message": "La collectivité exemple.fr a bien été créée.",
+                                    "success": true,
+                                    "results": {
+                                        "name": "exemple.fr",
+                                        "siret": "12345678901234"
+                                    },
+                                    "time": 85
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Requête erronée, il se peut que le(s) paramètre(s) soi(en)t mal saisi(s).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                },
+                                "example": {
+                                    "code": 400,
+                                    "message": "Le numéro SIRET doit contenir 14 chiffres.",
+                                    "success": false,
+                                    "results": null,
+                                    "time": 12
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Informations d'authentification invalides.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                },
+                                "example": {
+                                    "code": 401,
+                                    "message": "Informations d'authentification invalides.",
+                                    "success": false,
+                                    "results": null,
+                                    "time": 3
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Vous n'êtes pas autorisé à accéder à cette ressource.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                },
+                                "example": {
+                                    "code": 403,
+                                    "message": "Vous n'êtes pas autorisé à accéder à cette ressource.",
+                                    "success": false,
+                                    "results": null,
+                                    "time": 18
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "L'exécutant n'existe pas.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                },
+                                "example": {
+                                    "code": 404,
+                                    "message": "L'exécutant p.nom@ma-collectivite.fr n'existe pas.",
+                                    "success": false,
+                                    "results": null,
+                                    "time": 22
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "La collectivité existe déjà.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                },
+                                "example": {
+                                    "code": 409,
+                                    "message": "La collectivité exemple.fr existe déjà.",
+                                    "success": false,
+                                    "results": {
+                                        "name": "exemple.fr",
+                                        "siret": "98765432109876"
+                                    },
+                                    "time": 30
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Une erreur interne s'est produite lors du traitement de votre requête."
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/collectivite/{organizationName}": {
+            "get": {
+                "tags": [
+                    "Collectivité"
+                ],
+                "summary": "Service de récupération d'une collectivité",
+                "description": "Service de récupération d'une collectivité référencée sur le serveur OpenLDAP du syndicat mixte Gironde Numérique.",
+                "operationId": "getOrganizationByName",
+                "parameters": [
+                    {
+                        "name": "organizationName",
+                        "in": "path",
+                        "description": "Nom de la collectivité",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Succès, collectivité récupérée.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                },
+                                "example": {
+                                    "code": 200,
+                                    "message": "Collectivité trouvée.",
+                                    "success": true,
+                                    "results": {
+                                        "name": "exemple.fr",
+                                        "siret": "12345678901234",
+                                        "numberOfUsers": 12,
+                                        "numberOfAdmins": 2,
+                                        "numberOfDeactivatedUsers": 1,
+                                        "isMailDomain": true
+                                    },
+                                    "time": 28
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Informations d'authentification invalides."
+                    },
+                    "403": {
+                        "description": "Vous n'êtes pas autorisé à accéder à cette ressource."
+                    },
+                    "404": {
+                        "description": "Collectivité introuvable.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                },
+                                "example": {
+                                    "code": 404,
+                                    "message": "Collectivité (exemple.fr) introuvable.",
+                                    "success": false,
+                                    "results": null,
+                                    "time": 14
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Une erreur interne s'est produite lors du traitement de votre requête."
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Collectivité"
+                ],
+                "summary": "Service de modification du SIRET d'une collectivité",
+                "description": "Service de modification du numéro SIRET d'une collectivité sur le serveur OpenLDAP du syndicat mixte Gironde Numérique régi par l'application GAAPSE.",
+                "operationId": "updateOrganizationSiret",
+                "parameters": [
+                    {
+                        "name": "organizationName",
+                        "in": "path",
+                        "description": "Nom de la collectivité",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "SIRET à appliquer à la collectivité",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "organization",
+                                    "executor"
+                                ],
+                                "properties": {
+                                    "organization": {
+                                        "required": [
+                                            "siret"
+                                        ],
+                                        "properties": {
+                                            "siret": {
+                                                "description": "Numéro SIRET (14 chiffres)",
+                                                "type": "string",
+                                                "example": "12345678901234"
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    "executor": {
+                                        "description": "L'identifiant avec @domain de l'exécutant (Administrateur GN).",
+                                        "type": "string",
+                                        "example": "p.nom@ma-collectivite.fr"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Succès, le SIRET a bien été modifié.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                },
+                                "example": {
+                                    "code": 200,
+                                    "message": "Le SIRET du domaine exemple.fr a bien été modifié.",
+                                    "success": true,
+                                    "results": {
+                                        "name": "exemple.fr",
+                                        "siret": "12345678901234"
+                                    },
+                                    "time": 47
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Requête erronée, il se peut que le(s) paramètre(s) soi(en)t mal saisi(s).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                },
+                                "example": {
+                                    "code": 400,
+                                    "message": "Le numéro SIRET doit contenir 14 chiffres.",
+                                    "success": false,
+                                    "results": null,
+                                    "time": 9
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Informations d'authentification invalides.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                },
+                                "example": {
+                                    "code": 401,
+                                    "message": "Informations d'authentification invalides.",
+                                    "success": false,
+                                    "results": null,
+                                    "time": 2
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Vous n'êtes pas autorisé à accéder à cette ressource.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                },
+                                "example": {
+                                    "code": 403,
+                                    "message": "Vous n'êtes pas autorisé à accéder à cette ressource.",
+                                    "success": false,
+                                    "results": null,
+                                    "time": 15
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "La collectivité ou l'exécutant n'existe pas.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                },
+                                "examples": {
+                                    "collectivite_introuvable": {
+                                        "summary": "Collectivité introuvable",
+                                        "value": {
+                                            "code": 404,
+                                            "message": "Collectivité (exemple.fr) introuvable.",
+                                            "success": false,
+                                            "results": null,
+                                            "time": 20
+                                        }
+                                    },
+                                    "executant_introuvable": {
+                                        "summary": "Exécutant introuvable",
+                                        "value": {
+                                            "code": 404,
+                                            "message": "L'exécutant p.nom@ma-collectivite.fr n'existe pas.",
+                                            "success": false,
+                                            "results": null,
+                                            "time": 21
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Une erreur interne s'est produite lors du traitement de votre requête."
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/rapport/collectivites": {
+            "get": {
+                "tags": [
+                    "Rapport"
+                ],
+                "summary": "Liste des collectivités avec les informations de base",
+                "description": "Liste des domaines gérés avec les informations comme le nombre d'utilisateurs, le nombre d'administrateurs, etc.",
+                "operationId": "getReportOrganizationsData",
+                "responses": {
+                    "200": {
+                        "description": "Succès, liste des collectivités récupérée.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Informations d'authentification invalides."
+                    },
+                    "403": {
+                        "description": "Vous n'êtes pas autorisé à accéder à cette ressource."
+                    },
+                    "404": {
+                        "description": "Service introuvable ou non implémenté."
+                    },
+                    "500": {
+                        "description": "Une erreur interne s'est produite lors du traitement de votre requête."
+                    }
+                }
+            }
+        },
+        "/rapport/collectivite/{organizationName}/types-de-compte": {
+            "get": {
+                "tags": [
+                    "Rapport"
+                ],
+                "summary": "Type de compte dans la collectivité.",
+                "description": "Nombre d'utilisateurs de la collectivité par type de compte.",
+                "operationId": "getReportOrganizationAccountTypesData",
+                "parameters": [
+                    {
+                        "name": "organizationName",
+                        "in": "path",
+                        "description": "Nom de la collectivité",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Succès, liste des types de compte récupérée.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Informations d'authentification invalides."
+                    },
+                    "403": {
+                        "description": "Vous n'êtes pas autorisé à accéder à cette ressource."
+                    },
+                    "404": {
+                        "description": "Service introuvable ou non implémenté."
+                    },
+                    "500": {
+                        "description": "Une erreur interne s'est produite lors du traitement de votre requête."
+                    }
+                }
+            }
+        },
+        "/rapport/collectivite/{organizationName}/liste-utilisateurs": {
+            "get": {
+                "tags": [
+                    "Rapport"
+                ],
+                "summary": "Liste des utilisateurs dans la collectivité.",
+                "description": "Liste des utilisateurs de la collectivité.",
+                "operationId": "getReportOrganizationAccountList",
+                "parameters": [
+                    {
+                        "name": "organizationName",
+                        "in": "path",
+                        "description": "domaine de la collectivité",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Succès, liste des domaines récupérée.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Informations d'authentification invalides."
+                    },
+                    "403": {
+                        "description": "Vous n'êtes pas autorisé à accéder à cette ressource."
+                    },
+                    "404": {
+                        "description": "Service introuvable ou non implémenté."
+                    },
+                    "500": {
+                        "description": "Une erreur interne s'est produite lors du traitement de votre requête."
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/utilisateur": {
+            "put": {
+                "tags": [
+                    "Utilisateur"
+                ],
+                "summary": "Service de modification des informations d'utilisateur, mot de passe inclus",
+                "description": "Service de modification des informations d'un utilisateur (mot de passe inclus) dans le serveur OpenLDAP du syndicat mixte Gironde Numérique régi par l'application GAAPSE. Le mot de passe, si il est renseigné, est aussi mis à jour sur les applications externes si le compte existe.",
+                "operationId": "updateUser",
+                "requestBody": {
+                    "description": "Utilisateur pour lequel les informations doivent être changé",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "user": {
+                                        "$ref": "#/components/schemas/User"
+                                    },
+                                    "executor": {
+                                        "description": "L'identifiant avec @domain de l'executant.",
+                                        "type": "string",
+                                        "example": "p.nom@ma-collectivite.fr"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Succès, le mot de passe de l'utilisateur a bien été modifié",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Requête erronée, il se peut que le(s) paramètre(s) soi(en)t mal saisi(s)."
+                    },
+                    "401": {
+                        "description": "Informations d'authentification invalides."
+                    },
+                    "403": {
+                        "description": "Vous n'êtes pas autorisé à accéder à cette ressource."
+                    },
+                    "404": {
+                        "description": "Service introuvable ou non implémenté."
+                    },
+                    "500": {
+                        "description": "Une erreur interne s'est produite lors du traitement de votre requête."
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Utilisateur"
+                ],
+                "summary": "Service de création d'un utilisateur",
+                "description": "Service de création d'un utilisateur dans le serveur OpenLDAP du syndicat mixte Gironde Numérique régi par l'application GAAPSE.",
+                "operationId": "addUser",
+                "requestBody": {
+                    "description": "Utilisateur à créer",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "user": {
+                                        "$ref": "#/components/schemas/User"
+                                    },
+                                    "executor": {
+                                        "description": "L'identifiant avec @domain de l'executant.",
+                                        "type": "string",
+                                        "example": "p.nom@ma-collectivite.fr"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Succès, l'utilisateur a bien été créé",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                },
+                                "example": {
+                                    "code": 200,
+                                    "message": "L'utilisateur Alice Dupont a bien été créé.",
+                                    "success": true,
+                                    "results": null,
+                                    "time": 64
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Requête erronée, il se peut que le(s) paramètre(s) soi(en)t mal saisi(s)."
+                    },
+                    "401": {
+                        "description": "Informations d'authentification invalides."
+                    },
+                    "403": {
+                        "description": "Vous n'êtes pas autorisé à accéder à cette ressource."
+                    },
+                    "404": {
+                        "description": "L'organisation ou l'exécutant n'existe pas."
+                    },
+                    "409": {
+                        "description": "L'utilisateur existe déjà dans le domaine.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                },
+                                "example": {
+                                    "code": 409,
+                                    "message": "L'utilisateur Alice Dupont (alice) existe déjà dans le domaine exemple.fr",
+                                    "success": false,
+                                    "results": {
+                                        "login": "alice",
+                                        "organizationName": "exemple.fr"
+                                    },
+                                    "time": 25
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Une erreur interne s'est produite lors du traitement de votre requête."
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Utilisateur"
+                ],
+                "summary": "Service de modification de mot de passe d'un utilisateur",
+                "description": "Service de modification du mot de passe d'un utilisateur dans le serveur OpenLDAP du syndicat mixte Gironde Numérique régi par l'application GAAPSE. Le changement de mot de passe est aussi appliqué sur les applications externes si le compte existe.",
+                "operationId": "updatePassword",
+                "requestBody": {
+                    "description": "Utilisateur pour lequel le mot de passe doit être changé",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "user": {
+                                        "$ref": "#/components/schemas/User"
+                                    },
+                                    "executor": {
+                                        "description": "L'identifiant avec @domain de l'executant.",
+                                        "type": "string",
+                                        "example": "p.nom@ma-collectivite.fr"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Succès, le mot de passe de l'utilisateur a bien été modifié",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Requête erronée, il se peut que le(s) paramètre(s) soi(en)t mal saisi(s)."
+                    },
+                    "401": {
+                        "description": "Informations d'authentification invalides."
+                    },
+                    "403": {
+                        "description": "Vous n'êtes pas autorisé à accéder à cette ressource."
+                    },
+                    "404": {
+                        "description": "Service introuvable ou non implémenté."
+                    },
+                    "500": {
+                        "description": "Une erreur interne s'est produite lors du traitement de votre requête."
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        },
+        "/utilisateur/signature": {
+            "post": {
+                "tags": [
+                    "Utilisateur"
+                ],
+                "summary": "Service de récupération de l'image signature d'un utilisateur",
+                "description": "Service de récupération de l'image signature d'un utilisateur sur le serveur OpenLDAP.",
+                "operationId": "getSignatureInfos",
+                "requestBody": {
+                    "description": "Couple login / organizationName de l'utilisateur dont on veut récupérer l'image de signature.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "login",
+                                    "organizationName"
+                                ],
+                                "properties": {
+                                    "login": {
+                                        "title": "Login",
+                                        "description": "Login court de l'utilisateur (uid LDAP, sans le domaine ; ex. j.dupont)",
+                                        "type": "string",
+                                        "example": "j.dupont"
+                                    },
+                                    "organizationName": {
+                                        "title": "OrganizationName",
+                                        "description": "Organisation de l'utilisateur (nom de domaine de la collectivité)",
+                                        "type": "string",
+                                        "example": "macollectivite.fr"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Succès, l'image signature de l'utilisateur (ou son absence) a bien été récupérée.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Requête erronée, il se peut que le(s) paramètre(s) soi(en)t mal saisi(s)."
+                    },
+                    "401": {
+                        "description": "Informations d'authentification invalides."
+                    },
+                    "403": {
+                        "description": "Vous n'êtes pas autorisé à accéder à cette ressource."
+                    },
+                    "404": {
+                        "description": "Service introuvable ou non implémenté."
+                    },
+                    "500": {
+                        "description": "Une erreur interne s'est produite lors du traitement de votre requête."
+                    }
+                },
+                "security": [
+                    {
+                        "api_key": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "ApiResponse": {
+                "title": "Réponse API",
+                "description": "Spécifications du modèle de réponse de l'API Gaapse.",
+                "required": [
+                    "code",
+                    "message",
+                    "success"
+                ],
+                "properties": {
+                    "code": {
+                        "title": "Code",
+                        "description": "Code statut HTTP",
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 200
+                    },
+                    "message": {
+                        "title": "Message",
+                        "description": "Message litéral de la réponse",
+                        "type": "string",
+                        "example": "Opération réussie."
+                    },
+                    "success": {
+                        "title": "Succès",
+                        "description": "Indicateur de succès de la réponse",
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "results": {
+                        "title": "Résultats",
+                        "description": "Résultat de la réponse (objet, tableau, chaîne ou null selon l'endpoint)",
+                        "example": {
+                            "name": "exemple.fr",
+                            "siret": "12345678901234"
+                        },
+                        "oneOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "array",
+                                "items": {}
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    },
+                    "time": {
+                        "title": "Temps d'exécution",
+                        "description": "Temps d'exécution de la requête en millisecondes",
+                        "type": "integer",
+                        "format": "int32",
+                        "example": 42
+                    }
+                },
+                "type": "object"
+            },
+            "AccountType": {
+                "title": "AccountType",
+                "description": "Type de compte de l'utilisateur (clé d'enum transmise à l'API)",
+                "type": "string",
+                "enum": [
+                    "AGENT",
+                    "ELU",
+                    "FONCTIONNEL"
+                ]
+            },
+            "Rank": {
+                "title": "Rank",
+                "description": "Rôle de l'utilisateur (clé d'enum transmise à l'API)",
+                "type": "string",
+                "example": "AGENT",
+                "enum": [
+                    "ADMINGN",
+                    "ADMIN",
+                    "AGENT"
+                ]
+            },
+            "User": {
+                "title": "Modèle utilisateur",
+                "description": "Spécification du modèle de données relatif aux utilisateurs.",
+                "required": [
+                    "login",
+                    "password",
+                    "organizationName"
+                ],
+                "properties": {
+                    "login": {
+                        "title": "Login",
+                        "description": "Login court de l'utilisateur (uid LDAP, sans le domaine ; ex. j.dupont). Le domaine est fourni séparément dans organizationName.",
+                        "type": "string",
+                        "example": "j.dupont"
+                    },
+                    "firstname": {
+                        "title": "Firstname",
+                        "description": "Prénom de l'utilisateur",
+                        "type": "string"
+                    },
+                    "lastname": {
+                        "title": "Lastname",
+                        "description": "Nom de l'utilisateur",
+                        "type": "string"
+                    },
+                    "email": {
+                        "title": "Email",
+                        "description": "Email de l'utilisateur utilisé pour les notifications",
+                        "type": "string"
+                    },
+                    "rank": {
+                        "$ref": "#/components/schemas/Rank"
+                    },
+                    "organizationName": {
+                        "title": "OrganizationName",
+                        "description": "Organisation de l'utilisateur (nom de domaine de la collectivité)",
+                        "type": "string",
+                        "example": "macollectivite.fr"
+                    },
+                    "password": {
+                        "title": "Password",
+                        "description": "Mot de passe de l'utilisateur",
+                        "type": "string"
+                    },
+                    "accountType": {
+                        "$ref": "#/components/schemas/AccountType"
+                    }
+                },
+                "type": "object",
+                "xml": {
+                    "name": "User"
+                }
+            }
+        },
+        "securitySchemes": {
+            "api_key": {
+                "type": "apiKey",
+                "name": "X-Api-Key",
+                "in": "header"
+            }
+        }
+    },
+    "security": [
+        {
+            "api_key": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "Collectivité",
+            "description": "Collectivité"
+        },
+        {
+            "name": "Rapport",
+            "description": "Rapport"
+        },
+        {
+            "name": "Utilisateur",
+            "description": "Utilisateur"
+        }
+    ]
+}

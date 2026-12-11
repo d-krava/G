@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tests - Validateur de mots de passe</title>
+
+    <!-- Design System de l'État -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.11.0/dist/dsfr.min.css">
+
+    <style>
+        body {
+            font-family: 'Marianne', sans-serif;
+            padding: 2rem;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .file-list {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+        }
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e5e5;
+        }
+        .file-item:last-child {
+            border-bottom: none;
+        }
+        .file-icon {
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+        .file-link {
+            color: #000091;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .file-link:hover {
+            text-decoration: underline;
+        }
+        .file-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-left: 1rem;
+        }
+        .section-title {
+            color: #1e1e1e;
+            border-bottom: 2px solid #000091;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="section-title">🧪 Tests du Validateur de Mots de Passe</h1>
+
+        <p>Ce répertoire contient tous les fichiers de test et de documentation pour le validateur de mots de passe JavaScript.</p>
+
+        <h2>📁 Fichiers disponibles</h2>
+
+        <div class="file-list">
+            <div class="file-item">
+                <span class="file-icon">📄</span>
+                <a href="test-password-validation.html" class="file-link">test-password-validation.html</a>
+                <span class="file-description">Page de test complète avec deux formulaires de démonstration</span>
+            </div>
+
+            <div class="file-item">
+                <span class="file-icon">⚙️</span>
+                <a href="password-configs.js" class="file-link">password-configs.js</a>
+                <span class="file-description">Configurations prédéfinies pour différents niveaux de sécurité</span>
+            </div>
+
+            <div class="file-item">
+                <span class="file-icon">📚</span>
+                <a href="README.md" class="file-link">README.md</a>
+                <span class="file-description">Documentation complète d'utilisation et de configuration</span>
+            </div>
+        </div>
+
+        <h2>🚀 Utilisation rapide</h2>
+
+        <div class="fr-callout fr-mb-2w">
+            <p class="fr-callout__text">
+                <strong>Pour tester le validateur :</strong>
+            </p>
+            <ol class="fr-callout__text">
+                <li>Ouvrez <a href="test-password-validation.html" target="_blank">test-password-validation.html</a></li>
+                <li>Testez avec différents mots de passe</li>
+                <li>Observez la validation en temps réel</li>
+            </ol>
+        </div>
+
+        <h2>🔧 Intégration dans votre application</h2>
+
+        <div class="fr-highlight fr-ml-0 fr-mb-2w">
+            <p><strong>Fichier principal :</strong> <code>../password-validation.js</code></p>
+            <p><strong>Documentation :</strong> <code>README.md</code></p>
+            <p><strong>Configurations :</strong> <code>password-configs.js</code></p>
+        </div>
+
+        <h2>📊 Configurations disponibles</h2>
+
+        <ul>
+            <li><strong>DEFAULT_CONFIG</strong> - Règles actuelles (8 chars, 3 types)</li>
+            <li><strong>STRICT_CONFIG</strong> - Recommandations NIST/OWASP (12 chars, 4 types)</li>
+            <li><strong>INTERMEDIATE_CONFIG</strong> - Compromis sécurité/usage (10 chars, 3 types)</li>
+            <li><strong>SIMPLE_CONFIG</strong> - Connexion basique (6 chars, 1 type)</li>
+            <li><strong>ADMIN_CONFIG</strong> - Sécurité maximale (16 chars, 5 types)</li>
+        </ul>
+
+        <div class="fr-callout fr-mb-2w">
+            <p class="fr-callout__text">
+                <strong>Note :</strong> Le fichier principal <code>password-validation.js</code> se trouve dans le répertoire parent
+                et s'initialise automatiquement pour les formulaires avec les IDs standards.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

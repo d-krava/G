@@ -1,0 +1,502 @@
+/*
+ * SPDX-FileCopyrightText: 2023 Syndicat mixte Gironde Numérique
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+html {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* a:not(.fr-btn) {
+    box-shadow: none !important;
+} */
+
+/* Reset bootstrap reset... */
+a:hover {
+    text-decoration: initial;
+    color: initial;
+}
+
+a.fr-btn--secondary {
+    --hover: inherit;
+    --active: inherit;
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--border-action-high-blue-france);
+    color: var(--text-action-high-blue-france);
+}
+
+a.fr-btn:not(.fr-btn--secondary):hover {
+    color: var(--text-inverted-blue-france);
+}
+
+.fr-header__tools-links a.fr-btn:hover {
+    color: var(--text-action-high-blue-france);
+}
+
+
+body {
+    /* margin-bottom: 220px; */
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    /* justify-content: space-between;
+    height: 100%; */
+}
+
+body>main {
+    flex-grow: 1;
+}
+
+/** fix footer position on modal opened */
+:root[data-fr-scrolling] body {
+    position: unset;
+}
+
+/** fixed footer position */
+
+.fr-header__body {
+    background: #407797;
+    background: linear-gradient(90deg, #407797 0%, #ffffff 80%);
+}
+
+footer {
+    /* position: absolute;
+    bottom: 0;
+    width: 100%; */
+}
+
+.gn-logo {
+    background-image: url(../img/gn_logo_court.svg);
+    background-repeat: no-repeat;
+    background-size: 250px 92px;
+    background-position: -20px -10px;
+    height: 70px;
+    width: 210px;
+}
+
+@media screen and (min-width: 78em) {
+
+    .fr-container,
+    .fr-container-lg,
+    .fr-container-md,
+    .fr-container-sm {
+        max-width: 95rem !important;
+    }
+}
+
+
+.bootstrap-table .fixed-table-toolbar .columns-right {
+    height: 31px;
+}
+
+.table-sm tr th {
+    font-size: 14px !important;
+}
+
+.table-sm tr td {
+    font-size: 14px !important;
+}
+
+.fr-tag .badge-light {
+    font-size: 15px;
+}
+
+.fr-tag .spinner-border {
+    width: 12px !important;
+    height: 12px !important;
+}
+
+.btn-sm {
+    padding: 0.1rem .6em !important;
+}
+
+.fr-error-text {
+    display: none;
+}
+
+label {
+    margin-bottom: 0 !important;
+}
+
+.bootstrap-table .fixed-table-toolbar input[type="checkbox"] {
+    appearance: auto;
+}
+
+.fr-footer__brand .fr-logo:before {
+    background-image: url(../img/gn_puce.svg);
+    background-repeat: no-repeat;
+    background-size: 30px 30px;
+    height: 30px;
+    width: 30px;
+}
+
+.fr-footer__brand .fr-logo:after {
+    background: none;
+}
+
+/** fix barre horizontale dans les liens de pagination suite à dsfr 1.4.1 */
+[href="javascript:void(0)"] {
+    background-image: none;
+}
+
+/** fix checkboxes in bootstrap-table after dsfr styles */
+.bs-checkbox input[type='checkbox'] {
+    -webkit-appearance: auto;
+    -moz-appearance: auto;
+    appearance: auto;
+    height: auto;
+    width: auto;
+}
+
+.fr-btn.gn-btn-enable:not([disabled]) {
+    background-color: var(--background-flat-success)
+}
+
+.fr-btn.gn-btn-disable:not([disabled]) {
+    background-color: var(--background-flat-error)
+}
+
+.gn-text--lower {
+    text-transform: lowercase;
+}
+
+.bootstrap-table .fixed-table-loading {
+    min-height: 5rem;
+}
+
+.bootstrap-table [href] {
+    background-image: none;
+}
+
+#message-area:empty {
+    display: none;
+}
+
+/** spiner GN */
+.gn-spinner {
+    color: var(--background-action-high-blue-france);
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    vertical-align: text-bottom;
+    border: 0.2em solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: gn-spinner .75s linear infinite;
+}
+
+@keyframes gn-spinner {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.fr-btns-group:not(.fr-btns-group--sm) .gn-ajax-loading {
+    padding: 0.5rem 1rem;
+}
+
+.gn-ajax-loading--message {
+    font-size: .875rem;
+    font-weight: 500;
+    line-height: 1.5rem;
+    min-height: 2rem;
+    padding: 0.25rem 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.gnPasswordVisibilityToggle+button[role=switch]>.fa-eye::before {
+    display: inline-block;
+    min-width: 20px;
+}
+
+/* couleur DSFR pour la pagination des bootstrap-table */
+.pagination {
+    --bs-pagination-color: var(--background-action-high-blue-france);
+    --bs-pagination-active-bg: var(--background-action-high-blue-france);
+    --bs-pagination-active-border-color: var(--background-action-high-blue-france);
+}
+
+.page-link {
+    font-weight: bold;
+    color: var(--bs-pagination-color);
+}
+
+.page-item.active .page-link {
+    background-color: var(--background-action-high-blue-france);
+    border-color: var(--background-action-high-blue-france);
+}
+
+.pagination .page-item:not(.active) .page-link:hover {
+    color: var(--text-action-high-grey);
+    background-color: var(--background-action-low-blue-france);
+    border-color: var(--background-action-low-blue-france);
+}
+
+.page-link:hover {
+
+    color: #0056b3;
+    text-decoration: none;
+    background-color: var(--background-action-low-blue-france);
+    border-color: var(--background-action-low-blue-france);
+}
+
+/** amélioration du contrast (légende inactivity admin organization) */
+.inactivity-legend .text-success,
+#user-table .text-success {
+    color: #198754 !important
+}
+
+.inactivity-legend .text-info,
+#user-table .text-info {
+    color: #0dcaf0 !important;
+}
+
+.inactivity-legend .text-secondary,
+#user-table .text-secondary {
+    color: #6c757d !important;
+}
+
+.inactivity-legend .text-warning,
+#user-table .text-warning {
+    color: #ffc107 !important;
+}
+
+.inactivity-legend .text-danger,
+#user-table .text-danger {
+    color: #dc3545 !important;
+}
+
+/** gestion des tooltip */
+.gn-tooltip .tooltip-inner {
+    padding: 1rem;
+    max-width: unset;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--text-inverted-blue-france);
+    background-color: var(--background-action-high-blue-france);
+    border-radius: none;
+}
+
+.gn-tooltip .bs-tooltip-left .arrow:before {
+    border-left-color: var(--background-action-high-blue-france);
+}
+
+.gn-tooltip .bs-tooltip-right .arrow:before {
+    border-right-color: var(--background-action-high-blue-france);
+}
+
+.bs-tooltip-top .arrow::before {
+    border-top-color: var(--background-action-high-blue-france);
+}
+
+.bs-tooltip-bottom .arrow::before {
+    border-bottom-color: var(--background-action-high-blue-france);
+}
+
+.gn-tooltip .tooltip-inner ul {
+    margin-left: 1rem;
+}
+
+.fr-badge.tip {
+    cursor: help;
+}
+
+/** fin gestion des tooltip */
+
+/** tinymce styling */
+textarea+div.tox-tinymce {
+    margin-top: 0.5rem;
+}
+
+textarea+div.tox-tinymce .tox-statusbar {
+    border-top: unset;
+}
+
+textarea+div.tox-tinymce .tox-editor-container {
+    border-bottom: 2px solid var(--border-plain-grey);
+}
+
+textarea+div.tox-tinymce .tox-edit-area__iframe {
+    background-color: var(--background-contrast-grey);
+}
+
+textarea.fr-input--error+div.tox-tinymce .tox-editor-container {
+    border-bottom: 2px solid var(--border-plain-error);
+}
+
+textarea.fr-input--valid+div.tox-tinymce .tox-editor-container {
+    border-bottom: 2px solid var(--border-plain-success);
+}
+
+/** end tinymce styling */
+
+/* refs #40 - mandatory fields label hint */
+.gn-label--mandatory {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.gn-label--mandatory:after {
+    content: '(obligatoire)';
+    padding-left: 0.375em;
+    font-size: small;
+    font-family: monospace;
+    font-style: italic;
+    font-weight: bolder;
+}
+
+.gn-label--mandatory:has(span.fr-hint-text):after {
+    order: 1;
+}
+
+.gn-label--mandatory span.fr-hint-text {
+    order: 2;
+    flex-basis: 100%;
+}
+
+/* end refs #40 */
+
+.fr-tabs__tab {
+    will-change: left;
+}
+
+/* refs #41 - tab error hint when containing fields in error */
+.fr-tabs__tab.gn-tabs__tab--error {
+
+    --hover-tint: var(--background-action-low-red-marianne-hover);
+    --active-tint: var(--background-action-low-red-marianne-active);
+    background-color: var(--background-action-low-red-marianne);
+    background-image: linear-gradient(0deg, var(--border-active-red-marianne), var(--border-active-red-marianne)), linear-gradient(0deg, var(--border-default-grey), var(--border-default-grey)), linear-gradient(0deg, var(--border-default-grey), var(--border-default-grey)), linear-gradient(0deg, var(--border-default-grey), var(--border-default-grey));
+
+    animation: button-tilt 0.3s ease-in-out 3;
+}
+
+@keyframes button-tilt {
+    0% {
+        left: 0;
+    }
+
+    50% {
+        left: 2px;
+    }
+
+    100% {
+        left: 0;
+    }
+}
+
+.fr-tabs__tab[aria-selected=true].gn-tabs__tab--error {
+    --idle: transparent;
+    --hover: var(--background-default-grey-hover);
+    --active: var(--background-default-grey-active);
+    background-color: var(--background-default-grey);
+    background-size: 100% 2px, 1px calc(100% - 1px), 1px calc(100% - 1px), 0 1px;
+    color: var(--text-active-red-marianne);
+}
+
+/* end refs #41 */
+
+/* improve input[type=date] on chrome : expand clickable area to open native datepicker */
+.fr-input[type=date]::-webkit-calendar-picker-indicator {
+    height: calc(1.5em + (2 * 0.5em) - 4px);
+    width: calc(100% - 4px);
+    position: absolute;
+    left: 0px;
+    cursor: pointer;
+}
+
+/* end improve input[type=date] */
+
+/**
+ * Workaround to use the "translate / language selector" DSFR component as a dropdown nav menu
+ * waiting for an official DSFR component which is planned as states the roadmap.
+ * @see https://www.systeme-de-design.gouv.fr/a-propos/roadmap
+ */
+.gn-dropdown-nav.fr-translate .fr-translate__btn:before {
+    content: none;
+}
+
+/** checkbox + label right aligned in the column */
+.gn-checkbox-group--align-right input[type=checkbox]+label {
+    justify-content: flex-end;
+    min-height: 2.5rem;
+}
+
+.gn-checkbox-group--align-right input[type=checkbox]+label:before {
+    left: unset;
+    position: relative;
+}
+
+.gn-btn--red {
+    background-color: var(--background-action-high-red-marianne);
+    --over-tint: var(--background-action-high-red-marianne-hover)
+}
+
+.gn-btn--red:not(:disabled):hover {
+    background-color: var(--over-tint);
+}
+
+.gn-btn--yellow {
+    color: var(--text-default-grey);
+    background-color: #ffc107;
+    --over-tint: var(--yellow-moutarde-950-100-hover);
+}
+
+.gn-btn--yellow:not(:disabled):hover {
+    background-color: var(--over-tint);
+}
+
+/** Inactivity legend */
+fieldset.inactivity-legend {
+    font-size: 12px;
+}
+
+fieldset.inactivity-legend legend {
+    font-size: 14px;
+}
+
+.gn-flash-message {
+    display: grid;
+    grid-template-rows: 1fr;
+    margin-bottom: 0.5rem;
+    opacity: 1;
+    translate: 0 0;
+    transition:
+        grid-template-rows 0.3s ease,
+        margin-bottom 0.3s ease,
+        opacity 0.25s ease,
+        translate 0.3s ease;
+}
+
+@starting-style {
+    .gn-flash-message {
+        grid-template-rows: 0fr;
+        opacity: 0;
+        translate: 0 -0.75rem;
+    }
+}
+
+.gn-flash-message.is-closing {
+    grid-template-rows: 0fr;
+    margin-bottom: 0;
+    opacity: 0;
+    translate: 0 -0.5rem;
+}
+
+.gn-flash-message > .fr-alert {
+    min-height: 0;
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gn-flash-message {
+        transition: none;
+    }
+}

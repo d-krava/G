@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="429.319" height="429.318" viewBox="0 0 429.319 429.318">
+  <g id="Groupe_712" data-name="Groupe 712" transform="translate(10604.588 14397.344)">
+    <path id="Tracé_263" data-name="Tracé 263" d="M375.655,429.318H53.663A53.663,53.663,0,0,1,0,375.654V53.663A53.663,53.663,0,0,1,53.663,0H375.655a53.663,53.663,0,0,1,53.664,53.663V375.654a53.663,53.663,0,0,1-53.664,53.664" transform="translate(-10604.588 -14397.344)" fill="#fff"/>
+    <g id="Groupe_694" data-name="Groupe 694">
+      <rect id="Rectangle_60" data-name="Rectangle 60" width="250.412" height="17.825" transform="translate(-10515.158 -14218.855)" fill="#02965a"/>
+      <rect id="Rectangle_61" data-name="Rectangle 61" width="160.8" height="17.825" transform="translate(-10514.975 -14057.854)" fill="#02965a"/>
+      <rect id="Rectangle_62" data-name="Rectangle 62" width="17.884" height="178.828" transform="translate(-10515.148 -14218.855)" fill="#02965a"/>
+      <path id="Tracé_264" data-name="Tracé 264" d="M341.859,188.488v53.623a8.881,8.881,0,1,1-17.762,0V188.488a8.881,8.881,0,1,1,17.762,0" transform="translate(-10606.607 -14398.463)" fill="#02965a"/>
+      <path id="Tracé_265" data-name="Tracé 265" d="M233.792,269.381A17.887,17.887,0,1,1,215.9,251.44a17.915,17.915,0,0,1,17.887,17.941" transform="translate(-10605.822 -14398.91)" fill="#02965a"/>
+      <path id="Tracé_266" data-name="Tracé 266" d="M269.212,143.049v35.884h17.881V143.049a71.539,71.539,0,0,0-142.358-10.113,8.951,8.951,0,0,0,17.723,2.512,53.64,53.64,0,0,1,106.738,7.6Z" transform="translate(-10605.49 -14397.789)" fill="#02965a"/>
+      <path id="Tracé_267" data-name="Tracé 267" d="M332.606,287.815H270.1v-17.8h62.5a8.9,8.9,0,0,1,0,17.8" transform="translate(-10606.271 -14399.025)" fill="#02965a"/>
+      <path id="Tracé_268" data-name="Tracé 268" d="M314.861,323.69H270.1V305.926h44.758a8.882,8.882,0,0,1,0,17.764" transform="translate(-10606.271 -14399.25)" fill="#02965a"/>
+      <path id="Tracé_269" data-name="Tracé 269" d="M333.665,359.823H270.1V342h63.563a8.913,8.913,0,1,1,0,17.825" transform="translate(-10606.271 -14399.475)" fill="#02965a"/>
+    </g>
+  </g>
+</svg>
