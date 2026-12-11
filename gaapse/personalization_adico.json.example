@@ -1,0 +1,36 @@
+{
+  "inputs": [
+    {
+      "type": "css",
+      "templates_path": "css",
+      "output_path": "public/resources/css",
+      "templates": [
+        "*"
+      ]
+    }
+  ],
+  "data": {
+    "entity": "Adico",
+    "entity_url": "https://www.adico.fr",
+    "entity_contact": "mailto:technique@adico.fr",
+    "entity_favico": "adico.ico",
+    "entity_logo": "adico_logo.png",
+    "service_name": "Gaapse",
+    "service_description": "Gestion d'authentification des adhérents à la plateforme de service Gironde Numérique",
+    "service_logo": "picto-gaapse-color.svg",
+    "service_logo_white": "picto-gaapse-color.svg",
+    "service_background_color": "rgb(2, 150, 90)",
+    "service_header_background_in_color": false,
+    "service_header_background_color": "#0072B4",
+    "service_hosting": "OVH",
+    "service_dpo_email": "dpo@adico.fr",
+    "service_dpo_phone": "0344084040",
+    "service_dpo_form_url": "",
+    "service_home_gemel": false,
+    "service_footer_gn": false,
+    "account_subtitle": "dans l'espace de Gestion de l'Authentification des Adhérents à la Plateforme de Service.",
+    "account_description": "Vous pouvez y gérer vos données personnelles et surtout modifier votre mot de passe unique pour accéder aux différents services déployés dans vos collectivités :",
+    "account_services": ["Luciole", "SignClic", "ComClic", "..."],
+    "account_gemel_text": "Pour gérer votre boîte mail, rendez-vous sur"
+  }
+}

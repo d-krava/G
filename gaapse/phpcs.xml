@@ -1,0 +1,78 @@
+<?xml version="1.0"?>
+
+<!--
+SPDX-FileCopyrightText: 2025 Syndicat mixte Gironde Numérique
+
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<ruleset name="Coding Standard">
+	<arg name="basepath" value="."/>
+	<arg name="colors"/>
+	<arg value="sp" />
+	<arg name="extensions" value="php"/>
+	<config name="ignore_warnings_on_exit" value="1"/>
+
+	<file>./src</file>
+	<file>./bin</file>
+	<file>./public/index.php</file>
+
+	<rule ref="PSR12">
+		<!-- prevent alignment formatting -->
+		<exclude name="Generic.Functions.FunctionCallArgumentSpacing.TooMuchSpaceAfterComma"/>
+		<!-- prevent Class brace on new line -->
+		<exclude name="PSR2.Classes.ClassDeclaration.OpenBraceNewLine"/>
+		<!-- prevent function brace on new line -->
+		<exclude name="Squiz.Functions.MultiLineFunctionDeclaration.BraceOnSameLine" />
+	</rule>
+	<!-- force Class brace on same line -->
+	<rule ref="Generic.Classes.OpeningBraceSameLine.BraceOnNewLine" />
+	<!-- force function brace on same line -->
+	<rule ref="Generic.Functions.OpeningFunctionBraceKernighanRitchie" />
+
+	<!-- force short array syntax -->
+	<rule ref="Generic.Arrays.DisallowLongArraySyntax"/>
+
+	<rule ref="Generic.Files.LineLength">
+		<properties>
+			<property name="lineLimit" value="250"/>
+			<property name="absoluteLineLimit" value="300"/>
+		</properties>
+	</rule>
+
+	<!--
+    <rule ref="Squiz.Commenting.ClassComment">
+        <exclude name="Squiz.Commenting.ClassComment.TagNotAllowed"/>
+        <type>warning</type>
+        <exclude-pattern>*/tests/</exclude-pattern>
+    </rule>
+    <rule ref="Squiz.Commenting.ClassComment.Missing">
+        <type>warning</type>
+    </rule>
+    <rule ref="Squiz.Commenting.FunctionComment.Missing">
+        <type>warning</type>
+        <exclude-pattern>*/config/</exclude-pattern>
+    </rule>
+    <rule ref="Squiz.Commenting.FunctionComment.MissingParamTag">
+        <type>warning</type>
+    </rule>
+    <rule ref="Squiz.Commenting.FunctionComment.MissingParamComment">
+        <type>warning</type>
+    </rule>
+    <rule ref="Squiz.Commenting.FunctionComment.ParamCommentNotCapital">
+        <type>warning</type>
+    </rule>
+    -->
+
+	<rule ref="Generic.Metrics.CyclomaticComplexity">
+		<properties>
+			<property name="absoluteComplexity" value="50"/>
+		</properties>
+	</rule>
+	<rule ref="Generic.Metrics.NestingLevel">
+		<properties>
+			<property name="nestingLevel" value="2"/>
+			<property name="absoluteNestingLevel" value="4"/>
+		</properties>
+	</rule>
+</ruleset>

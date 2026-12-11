@@ -1,0 +1,36 @@
+{
+  "inputs": [
+    {
+      "type": "css",
+      "templates_path": "css",
+      "output_path": "public/resources/css",
+      "templates": [
+        "*"
+      ]
+    }
+  ],
+  "data": {
+    "entity": "Gironde Numérique",
+    "entity_url": "https://www.girondenumerique.fr/",
+    "entity_contact": "mailto:services@girondenumerique.fr",
+    "entity_favico": "girnum.ico",
+    "entity_logo": "logo.svg",
+    "service_name": "Gaapse",
+    "service_description": "Gestion d'authentification des adhérents à la plateforme de service Gironde Numérique",
+    "service_logo": "picto-gaapse-color.svg",
+    "service_logo_white": "picto-gaapse-white.svg",
+    "service_background_color": "rgb(2, 150, 90)",
+    "service_header_background_in_color": true,
+    "service_header_background_color": "#02965A",
+    "service_hosting": "Syndicat Mixte Gironde Numérique",
+    "service_dpo_email": "",
+    "service_dpo_phone": "",
+    "service_dpo_form_url": "https://www.girondenumerique.fr/assistance-rgpd",
+    "service_home_gemel": true,
+    "service_footer_gn": true,
+    "account_subtitle": "dans l'espace de Gestion de l'Authentification des Adhérents à la Plateforme de Service.",
+    "account_description": "Vous pouvez y gérer vos données personnelles et surtout modifier votre mot de passe unique pour accéder aux différents services déployés dans vos collectivités :",
+    "account_services": ["Podoc", "SignClic", "ComClic", "..."],
+    "account_gemel_text": "Pour gérer votre boîte mail, rendez-vous sur"
+  }
+}

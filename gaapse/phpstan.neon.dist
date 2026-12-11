@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2025 Syndicat mixte Gironde Numérique
+#
+# SPDX-License-Identifier: Apache-2.0
+
+parameters:
+	level: 6
+	errorFormat: friendly
+	reportUnmatchedIgnoredErrors: false
+	# @see https://phpstan.org/config-reference#reportnonintstringarraykey (since phpstan 2.1.39)
+	reportNonIntStringArrayKey: true
+	type_coverage:
+		return: 100
+		param: 100
+		property: 100
+		constant: 100
+
+	paths:
+		- src
+		- tests
+		- public/index.php
+		- bin/console.php
+		- .php-cs-fixer.dist.php
+		- rector.php
+	excludePaths:
+#		- some/path/to/exclude.php
+	ignoreErrors:
+		- '#Call to an undefined static method [a-zA-Z]+\\Entity\\Enum\\#'
+		- '#PHPDoc tag @throws with type [a-zA-Z]+\\Lib\\[a-zA-Z]+Exception is not subtype of Throwable#'

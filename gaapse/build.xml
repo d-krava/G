@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="Gaapse" default="build">
+    <property name="basedir" value="." override="true" />
+    <property name="source" value="${basedir}/src" />
+
+    <!-- PREPARE -->
+    <target name="prepare" description="Prepare project and create properties file">
+        <echo msg="Remove eventual .env  file (should raise an error saying file does not exists.)..." />
+        <delete file="${basedir}/.env" />
+        <echo msg="Copy targeted .env file..." />
+        <copy file="${env.GNCONF_DIR}/gaapse/${env.level}.env" tofile="${basedir}/.env" />
+        <echo msg="Copy targeted personalization.json file..." />
+        <copy file="${env.GNCONF_DIR}/gaapse/personalization.json" tofile="${basedir}/personalization.json" />
+
+        <echo msg="Copy .htaccess file..." />
+        <delete file="${basedir}/public/.htaccess" />
+        <copy file="${source}/App/Settings/conf/.htaccess" tofile="${basedir}/public/.htaccess" />
+
+        <echo msg="Setting current git commit hash in .htaccess file" />
+        <exec executable="/bin/sed" checkreturn="true" passthru="true">
+            <arg value="-i" />
+            <arg value="s,##GIT_COMMIT_HASH##,${env.GIT_COMMIT},g" />
+            <arg value="${basedir}/public/.htaccess" />
+        </exec>
+    </target>
+    <!-- END -->
+
+    <!-- COMPOSER -->
+    <target name="composer" description="Get PHP dependencies">
+        <echo message="Running composer self-update..." />
+        <exec executable="/usr/local/bin/composer" checkreturn="true" passthru="true">
+            <arg value="self-update" />
+        </exec>
+        <echo message="Running composer install..." />
+        <exec executable="/usr/local/bin/composer" checkreturn="true" passthru="true">
+            <arg value="install" />
+            <arg value="--no-interaction" />
+            <arg value="--no-dev" />
+        </exec>
+        <exec executable="/usr/local/bin/composer" checkreturn="true" passthru="true">
+            <arg value="dump-autoload" />
+            <arg value="--optimize" />
+        </exec>
+        <echo message="Running composer gn:minify" />
+        <exec executable="/usr/local/bin/composer" checkreturn="true" passthru="true">
+            <arg value="gn:minify" />
+            <arg value="--no-interaction" />
+        </exec>
+    </target>
+    <!-- END -->
+
+    <!-- CLEAN -->
+    <target name="clean" description="Clean up build file">
+        <echo msg="Delete build.xml file..." />
+        <delete file="${basedir}/build.xml" />
+        <delete file="${basedir}/composer.json" />
+        <delete file="${basedir}/composer.lock" />
+        <delete file="${basedir}/phpstan.neon.dist" />
+        <delete file="${basedir}/.editorconfig" />
+        <echo msg="Delete configuration and working folder, and README file..." />
+        <delete file="${basedir}/.env.example" />
+        <delete file="${basedir}/phpcs.xml" />
+        <delete dir="${source}/App/Settings/conf" />
+        <delete file="${basedir}/README.md" />
+        <delete file="${basedir}/.lando.yml" />
+        <echo msg="Delete JavaScript tests directory..." />
+        <delete dir="${basedir}/public/resources/javascript/tests" />
+    </target>
+    <!-- END -->
+
+    <!-- ============================================  -->
+    <!-- (DEFAULT)  Target: archive                    -->
+    <!-- ============================================  -->
+    <target name="archive" depends="composer">
+        <echo msg="Creating archive... in packages dir" />
+        <exec executable="/bin/tar" dir="${basedir}" checkreturn="true" passthru="true">
+            <arg value="cfj" />
+            <arg value="./packages/${package_name}" />
+            <arg value="./bin" />
+            <arg value="./public" />
+            <arg value="./src" />
+            <arg value="./templates" />
+            <arg value="./vendor" />
+            <arg value="./.env" />
+            <arg value="./personalization.json" />
+        </exec>
+
+        <exec executable="/bin/ls" dir="./packages" checkreturn="true" passthru="true">
+            <arg value="-lha" />
+        </exec>
+        <echo msg="Files archived compressed in packages directory OK!" />
+    </target>
+    <!-- END -->
+
+    <!-- BUILD -->
+    <target name="build" depends="prepare,composer,clean,archive">
+        <echo msg="Fin du build, début transfert des fichiers..." />
+    </target>
+    <!-- END -->
+
+</project>
