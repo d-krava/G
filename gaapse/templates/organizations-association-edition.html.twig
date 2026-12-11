@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block style %}
+    <link rel="stylesheet" type="text/css" href="/assets/bootstrap4-duallistbox/dist/bootstrap-duallistbox.min.css">
+    <style>
+        .bootstrap-duallistbox-container select {
+            background-color: var(--background-contrast-grey);
+            box-shadow: inset 0 -2px 0 0 var(--border-plain-grey);
+        }
+        .bootstrap-duallistbox-container label {
+            font-size: 12px;
+        }
+
+    </style>
+{% endblock %}
+
+{% block content %}
+    {% autoescape false %}
+
+        <div class="fr-col-12">
+            <form method="post" action="{{ formActionUrl }}" class="needs-validation" novalidate>
+                <input type="hidden" name="current-url" value="{{ currentUrl }}"/>
+                <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}"/>
+                <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}"/>
+                <input type="hidden" name="organizations-association[uuid]" value="{{ organizationsAssociation ? organizationsAssociation.uuid : '' }}"/>
+                <div class="fr-input-group fr-col-12 fr-col-md-6">
+                    <label class="fr-label" for="organizations-association-name">Nom du regroupement de collectivit&eacute;s</label>
+                    <input class="fr-input" type="text" id="organizations-association-name" name="organizations-association[name]" value="{{ organizationsAssociation ? organizationsAssociation.name : '' }}" required/>
+                    <p id="organizations-association-name-input-error" class="fr-error-text">Veuillez saisir le nom du regroupement de collectivit&eacute;s.</p>
+                </div>
+                <div class="fr-input-group">
+                    <label class="fr-label" for="organizations-association-organizations">Collectivit&eacute;s concern&eacute;es</label>
+                    <select id="organizations-association-organizations" name="organizations-association[organizations][]" multiple required>
+                        {% for organization in organizations %}
+                            <option value="{{ organization }}" {% if organizationsAssociation and organization in organizationsAssociation.organizations %} selected {% endif %}>{{ organization }}</option>
+                        {% endfor %}
+                    </select>
+                    <p id="organizations-association-organizations-input-error" class="fr-error-text">Veuillez s&eacute;lectionner au moins une collectivit&eacute;.</p>
+                </div>
+                <ul class="fr-btns-group fr-btns-group--sm fr-btns-group--inline-reverse fr-btns-group--inline-lg fr-btns-group--icon-left">
+                    <li>
+                        <button class="fr-btn fr-icon-checkbox-line" type="submit">Enregistrer</button>
+                    </li>
+                    <li>
+                        <a href="/configuration" class="fr-btn fr-icon-close-circle-line fr-btn--secondary">Annuler</a>
+                    </li>
+                </ul>
+            </form>
+        </div>
+
+    {% endautoescape %}
+{% endblock %}
+
+{% block script %}
+    <script src="/assets/bootstrap4-duallistbox/dist/jquery.bootstrap-duallistbox.min.js"></script>
+    <script>
+        $(function () { // Handler for .ready() called.
+            $('#organizations-association-organizations').bootstrapDualListbox({
+                nonSelectedListLabel: 'Collectivités non-sélectionnées',
+                selectedListLabel: 'Collectivités sélectionnées',
+                selectorMinimalHeight: 300,
+                moveOnSelect: false,
+                // PHP treats name[]_helper1 as name[]. Without this, a highlighted
+                // row in either list is posted together with the right-column values.
+                helperSelectNamePostfix: false,
+                infoText: 'Total : {0} éléments',
+                infoTextFiltered: '<span class="label label-warning">{0} éléments affichés sur</span> {1}',
+                infoTextEmpty: 'Vide',
+                moveSelectedLabel: `déplacer l'élément sélectionné`,
+                moveAllLabel: `déplacer tous les éléments`,
+                removeSelectedLabel: `Retirer les éléments sélectionnés`,
+                removeAllLabel: `Retirer tous les éléments`,
+                filterTextClear: `Réinitialiser le filtre`,
+                filterPlaceHolder: `Filtrer`
+            })
+        });
+    </script>
+{% endblock %}

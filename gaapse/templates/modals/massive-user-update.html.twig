@@ -1,0 +1,49 @@
+<dialog aria-labelledby="fr-modal-massiveUpdateModal-title" id="massiveUpdateModal" class="fr-modal" role="dialog">
+    <div class="fr-container fr-container--fluid fr-container-md">
+        <div class="fr-grid-row fr-grid-row--center">
+            <div class="fr-col-12 fr-col-md-8">
+                <div class="fr-modal__body">
+                    <div class="fr-modal__header">
+                        <button class="fr-btn--close fr-btn" aria-controls="massiveUpdateModal">Fermer</button>
+                    </div>
+                    <form enctype="multipart/form-data" method="post" action="{{ domain }}/action/user/massive/update" class="needs-validation" novalidate>
+                        <input type="hidden" name="current-url" value="{{ currentUrl }}" />
+                        <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}" />
+                        <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}" />
+                        <input type="hidden" name="organization-name" value="{{ organizationName }}" />
+                        <div class="fr-modal__content">
+                            <h1 id="fr-modal-massiveUpdateModal-title" class="fr-modal__title">
+                                <em class="fas fa-users-cog mr-2"></em>
+                                Modification d'utilisateurs en masse
+                            </h1>
+                            <div class="fr-highlight fr-ml-0 fr-mb-2w">
+                                <p><strong>Modifier des utilisateurs pour accorder des droits par la description, &agrave; partir d'un fichier .CSV dont le format doit &ecirc;tre le suivant :</strong></p>
+                                <pre>login;description</pre>
+                                <ul>
+                                    <li>Les donn&eacute;es commencent d&egrave;s la premi&egrave;re ligne.</li>
+                                    <li>Description sous forme APPLICATION_1|APPLICATION_2 etc...
+                                        <br /><em>(Exemple : {% for key, application in applications %}{{ key }}{{ not loop.last ? '|' }}{% endfor %})</em>
+                                    </li>
+                                    <li>Tous les champs sont obligatoires.</li>
+                                </ul>
+                            </div>
+                            <div class="fr-input-group fr-upload-group">
+                                <label class="fr-label" for="csv-file-update">
+                                    <span class="fr-hint-text">Format support&eacute; : csv</span>
+                                </label>
+                                <input class="fr-upload" type="file" id="csv-file-update" name="csv-file" required />
+                                <p id="csv-file-update-input-error" class="fr-error-text">Veuillez s&eacute;lectionner un fichier CSV pour une mise &agrave; jour massive.</p>
+                            </div>
+                        </div>
+                        <div class="fr-modal__footer">
+                            <ul class="fr-btns-group fr-btns-group--right fr-btns-group--sm fr-btns-group--inline-reverse fr-btns-group--inline-lg fr-btns-group--icon-left">
+                                <li><button class="fr-btn fr-icon-checkbox-line" type="submit">Modifier</button></li>
+                                <li><button class="fr-btn fr-icon-close-circle-line fr-btn--secondary" aria-controls="massiveUpdateModal">Annuler</button></li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</dialog>

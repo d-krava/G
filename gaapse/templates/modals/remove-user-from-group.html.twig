@@ -1,0 +1,37 @@
+<dialog aria-labelledby="fr-modal-removeUserFromGroupModal-title" id="removeUserFromGroupModal" class="fr-modal" role="dialog">
+    <div class="fr-container fr-container--fluid fr-container-md">
+        <div class="fr-grid-row fr-grid-row--center">
+            <div class="fr-col-12 fr-col-md-8">
+                <div class="fr-modal__body">
+                    <div class="fr-modal__header">
+                        <button class="fr-btn--close fr-btn" aria-controls="removeUserFromGroupModal">Fermer</button>
+                    </div>
+                    <form id="removeUserFromGroupForm" method="post" action="{{ url_for('remove_application_user') }}" class="needs-validation" novalidate>
+                        <input type="hidden" name="current-url" value="{{ currentUrl }}" />
+                        <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}" />
+                        <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}" />
+                        <input type="hidden" name="organization-name" value="{{ organizationName }}" />
+                        <input type="hidden" name="application-code" value="{{ application.code }}" />
+                        <input type="hidden" name="user-login" value="" />
+                        <div class="fr-modal__content">
+                            <h1 id="fr-modal-removeUserFromGroupModal-title" class="fr-modal__title">
+                                <em class="fas fa-users-slash mr-2"></em>
+                                Retirer un utilisateur d'une application
+                            </h1>
+                            <div role="alert" class="fr-alert fr-alert--info">
+                                <p class="fr-alert__title">Vous &ecirc;tes sur le point de retirer l'utilisateur <span id="user-label-remove" class="font-italic"></span> de l'application <span class="font-italic">{{ application.name }}</span>.</p>
+                                <p>Confirmez-vous son retrait ?</p>
+                            </div>
+                        </div>
+                        <div class="fr-modal__footer">
+                            <ul class="fr-btns-group fr-btns-group--right fr-btns-group--sm fr-btns-group--inline-reverse fr-btns-group--inline-lg fr-btns-group--icon-left">
+                                <li><button class="fr-btn fr-icon-checkbox-line" type="submit">Retirer</button></li>
+                                <li><button class="fr-btn fr-icon-close-circle-line fr-btn--secondary" aria-controls="removeUserFromGroupModal">Annuler</button></li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</dialog>

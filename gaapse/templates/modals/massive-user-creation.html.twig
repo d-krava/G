@@ -1,0 +1,51 @@
+<dialog aria-labelledby="fr-modal-massiveCreationModal-title" id="massiveCreationModal" class="fr-modal" role="dialog">
+    <div class="fr-container fr-container--fluid fr-container-md">
+        <div class="fr-grid-row fr-grid-row--center">
+            <div class="fr-col-12 fr-col-md-8">
+                <div class="fr-modal__body">
+                    <div class="fr-modal__header">
+                        <button class="fr-btn--close fr-btn" aria-controls="massiveCreationModal">Fermer</button>
+                    </div>
+                    <form enctype="multipart/form-data" method="post" action="{{ domain }}/action/user/massive/add" class="needs-validation" novalidate>
+                        <input type="hidden" name="current-url" value="{{ currentUrl }}" />
+                        <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}" />
+                        <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}" />
+                        <input type="hidden" name="organization-name" value="{{ organizationName }}" />
+                        <div class="fr-modal__content">
+                            <h1 id="fr-modal-massiveCreationModal-title" class="fr-modal__title">
+                                <em class="fas fa-users mr-2"></em>
+                                Cr&eacute;ation d'utilisateurs en masse
+                            </h1>
+                            <div class="fr-highlight fr-ml-0 fr-mb-2w">
+                                <p><strong>Importation d'utilisateurs &agrave; partir d'un fichier .CSV avec <code>encodage UTF-8</code> dont le format doit &ecirc;tre le suivant :</strong></p>
+                                <strong>
+                                    <pre>login;nom;prenom;mail;password;typeCompte;{% if helper.isGemelEnabled %}activerBo&icirc;teMail{% endif %}</pre>
+                                </strong>
+                                <ul>
+                                    <li>Les donn&eacute;es commencent d&egrave;s la premi&egrave;re ligne.</li>
+                                    <li>Donn&eacute;e &agrave; impl&eacute;menter dans le champ typeCompte : valeur parmi <code>AGENT</code>, <code>ELU</code> ou <code>FONCTIONNEL</code>.</li>
+                                    {% if helper.isGemelEnabled %}
+                                    <li>Le champ activerBo&icirc;teMail est optionnel.</li>
+                                    <li>Donn&eacute;e &agrave; impl&eacute;menter dans le champ activerBo&icirc;teMail : 0 pour ne pas activer, 1 pour activer.</li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                            <div class="fr-input-group fr-upload-group">
+                                <label class="fr-label" for="csv-file-creation">
+                                    <span class="fr-hint-text"><strong>Format support&eacute; : CSV,<br />Encodage: UTF-8,<br />D&eacute;limiteur de champ : caract&egrave;re point-virgule (<code>;</code>) ou virgule (<code>,</code>)</strong>
+                                        <input class="fr-upload" type="file" id="csv-file-creation" name="csv-file" required />
+                                        <p id="csv-file-creation-input-error" class="fr-error-text">Veuillez s&eacute;lectionner un fichier CSV pour un ajout massif.</p>
+                            </div>
+                        </div>
+                        <div class="fr-modal__footer">
+                            <ul class="fr-btns-group fr-btns-group--right fr-btns-group--sm fr-btns-group--inline-reverse fr-btns-group--inline-lg fr-btns-group--icon-left">
+                                <li><button class="fr-btn fr-icon-checkbox-line" type="submit">Importer</button></li>
+                                <li><button class="fr-btn fr-icon-close-circle-line fr-btn--secondary" aria-controls="massiveCreationModal">Annuler</button></li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</dialog>

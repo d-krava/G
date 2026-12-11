@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block style %}
+<link rel="stylesheet" href="/assets/swagger-ui-dist/swagger-ui.css" />
+{% endblock %}
+
+{% block content %}
+{% autoescape false %}
+<div class="fr-col-12" id="swagger-ui"></div>
+{% endautoescape %}
+{% endblock %}
+
+{% block script %}
+<script src="/assets/swagger-ui-dist/swagger-ui-standalone-preset.js"></script>
+<script src="/assets/swagger-ui-dist/swagger-ui-bundle.js"></script>
+<script>
+    window.onload = function() {
+        const ui = SwaggerUIBundle({
+            url: '{{ domain }}{{ swaggerJsonPublicUri }}?mtime={{ swaggerJsonFileMtime }}',
+            dom_id: '#swagger-ui',
+            deepLinking: true,
+            docExpansion: 'list',
+            presets: [
+                SwaggerUIBundle.presets.apis,
+                SwaggerUIStandalonePreset.slice(1)
+            ],
+            plugins: [SwaggerUIBundle.plugins.DownloadUrl],
+            layout: 'StandaloneLayout',
+            defaultModelRendering: 'model'
+        });
+        window.ui = ui;
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,220 @@
+{#
+SPDX-FileCopyrightText: 2023 Syndicat mixte Gironde Numérique
+
+SPDX-License-Identifier: Apache-2.0
+#}
+
+<!doctype html>
+<html lang="fr" data-fr-scheme="light">
+    <head>
+        <meta charset="utf-8">
+        <title>GAAPSE - {{ title }}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Gestion d'authentification des adhérents &agrave; la plateforme de service Gironde Numérique">
+        <meta name="author" content="Gironde Numérique">
+        <link type="image/png" rel="icon" sizes="96x96" href="{{ domain }}/resources/img/girnum.ico" />
+        <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+        <link rel="stylesheet" href="/assets/dsfr/dist/dsfr.min.css" />
+        <link rel="stylesheet" href="/assets/dsfr/dist/utility/utility.min.css" />
+        {#
+        <link rel="stylesheet" href="/resources/css/style.css{{ assets_cache_busting }}" />
+        <link rel="stylesheet" href="/resources/css/connexion.css{{ assets_cache_busting }}" />
+        <link rel="stylesheet" href="/resources/css/footer.css{{ assets_cache_busting }}" />
+        #}
+        <link rel="stylesheet" href="/resources/css/style.min.css{{ assets_cache_busting }}" />
+        <link rel="stylesheet" href="/resources/css/connexion.min.css{{ assets_cache_busting }}" />
+        <link rel="stylesheet" href="/resources/css/footer.min.css{{ assets_cache_busting }}" />
+    </head>
+    <body class="gaapse ">
+        <main role="main" style="display:flex;">
+            <div class="fr-container" style="align-self:center;">
+                <div class="fr-grid-row fr-grid-row--middle fr-grid-row--center connection">
+                    <div class="fr-col-12 fr-col-sm-10 fr-col-lg-6 ">
+
+                        <div class="encart-rounded-grey">
+                            <img class="logo" src="{{ domain }}/resources/img/gn_logo_court_baseline.svg" alt="Gironde Num&eacute;rique" />
+
+                        {{ include('message.html.twig') }}
+
+                        <h3>Se connecter</h3>
+
+                        <form action="{{ domain }}/action/login" method="post" class="needs-validation" novalidate>
+                            <input type="hidden" name="current-url" value="{{ currentUrl }}" />
+                            <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}" />
+                            <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}" />
+                            <input type="hidden" name="organization" value="{{ organization }}" />
+                            {% if organization is empty %}
+                                <div class="fr-input-group">
+                                    <label class="fr-label" for="login">Email</label>
+                                    <input class="fr-input" type="email" id="login" name="login" autocomplete="username" required />
+                                    <p id="login-input-error" class="fr-error-text">Veuillez saisir votre email.</p>
+                                </div>
+                            {% else %}
+                                <div class="fr-input-group">
+                                    <label class="fr-label" for="login">Identifiant</label>
+                                    <div class="fr-input-wrap fr-input-wrap--addon">
+                                        <input class="fr-input fr-col-8" type="text" id="login" name="login" autocomplete="username" required />
+                                        <span class="fr-btn fr-col-4">@{{ organization }}</span>
+                                    </div>
+                                    <p id="login-input-error" class="fr-error-text">Veuillez saisir votre identifiant.</p>
+                                </div>
+                            {% endif %}
+                            <div class="fr-input-group">
+                                <label class="fr-label" for="password">Mot de passe</label>
+                                <input class="form-control fr-input gnPasswordVisibilityToggle" type="password" id="password" name="password" autocomplete="current-password" required />
+                                <p id="password-input-error" class="fr-error-text">Veuillez saisir votre mot de passe.</p>
+                            </div>
+                            <ul class="fr-btns-group fr-btns-group--block fr-btns-group--icon-left">
+                                <li><button class="fr-btn fr-icon-checkbox-line" type="submit">Connexion</button></li>
+                                <li><a class="fr-btn fr-icon-close-circle-line" href="{{ domain }}/">Retour</a></li>
+                            </ul>
+                            <div style="text-align:right; margin-top: 0.5em;">
+                                <a href="{{ url_for('reset_password_request') }}" id="forgot-password-link">Mot de passe oublié&nbsp;?</a>
+                            </div>
+                        </form>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="fr-pt-4v fr-pt-md-5v fr-pb-5v ">
+        <div class="fr-container">
+            <div class="fr-grid-row">
+                <div class="fr-col-md-9">
+                    <div class="d-block d-md-flex align-items-center">
+                        <div class="d-flex">
+                            <div class="fr-mb-2v fr-mb-md-0 fr-mr-5v fr-ml-md-5v picto-app d-flex justify-content-center align-items-center order-md-2"></div>
+                            <img src="{{ domain }}/resources/img/favicon.svg" alt="Gironde Num&eacute;rique" />
+                        </div>
+                        <div class="brand fr-mt-md-0 fr-mt-2v">
+                            <h2 class="d-md-inline">GAAPSE</h2> -
+                            <p class="fr-m-0 d-md-inline">La plateforme de Gestion d'Authentification des Adhérents à la Plateforme de Services.<br />Un service du syndicat mixte <a target="_blank" href="https://girondenumerique.fr/" class=""><u>Gironde Num&eacute;rique</u></a> </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="fr-col-md-3">
+                    {% if not user %}
+                    <div class="text-md-right fr-mt-4v fr-mt-md-0"><a class="connexion" href="/connexion">Se connecter</a></div>
+                    {% endif %}
+                </div>
+                <div class="fr-col-12">
+                    <nav class="d-md-flex flex-wrap">
+                        <ul class="d-none d-md-flex">
+                            <li><a href="https://podoc.girondenumerique.fr">PODOC</a></li>
+                            <li><a href="https://visa.girondenumerique.fr">Visa</a></li>
+                            <li><a href="https://signclic.girondenumerique.fr/">SignClic</a></li>
+                            <li><a href="https://data.girondenumerique.fr">Donn&eacute;es citoyennes</a></li>
+                            <li><a href="https://api-opendata.girondenumerique.fr">Open Data</a></li>
+                            <li><a href="https://gaapse.girondenumerique.fr">GAAPSE</a></li>
+                            <li><a href="https://gemel.girondenumerique.fr">Gemel</a></li>
+                            <li><a href="https://conferences.girondenumerique.fr">Visio</a></li>
+                        </ul>
+                        <ul class="d-none d-md-flex">
+                            <li><a href="https://reporting.girondenumerique.fr/">Reporting</a></li>
+                            <li><a href="http://bornes.girondenumerique.fr">Borne Visio</a></li>
+                            <li><a href="https://miniblog.girondenumerique.fr">Blog</a></li>
+                            <li><a href="https://mail-secours.girondenumerique.fr">Mail Secours</a></li>
+                            <li><a href="http://services-publics-33.girondenumerique.fr">Services Publics 33</a></li>
+                            <li><a href="https://comclic.girondenumerique.fr/">ComClic</a></li>
+                            <li><a href="https://gn33.fr">R&eacute;ducteur URL</a></li>
+                            <li><a href="http://index.girondenumerique.com">Bureau de l'Agent</a></li>
+                        </ul>
+                    </nav>
+                </div>
+                <div class="fr-col-12">
+                    <div class="mentions fr-mt-3v d-flex flex-wrap">
+                        <div class="fr-mb-lg-0 fr-mb-3v">
+                            <span class="mention">Cette application est d&eacute;velopp&eacute;e par Gironde Num&eacute;rique</span>
+                        </div>
+                        <div class="d-flex flex-wrap">
+                            <div class="d-flex">
+                                <a class="mention" href="/mentions-legales">Mentions l&eacute;gales</a>
+                                <a class="mention" href="/mentions-legales#donnees-personnelles">Donn&eacute;es personnelles</a>
+                            </div>
+                            <div class="d-flex">
+                                <a class="mention" href="/mentions-legales#cookies">Gestion des cookies</a>
+                                {% if help_enabled %}<a class="mention" href="{{ url_for('help') }}">Aide</a>{% endif %}
+                                <a class="mention" href="{{ url_for('changelog') }}">Journal des modifications</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+        <noscript>
+            <style type="text/css">
+                main {
+                    display: none;
+                }
+                noscript {
+                    order: -1;
+                    height: 100%;
+                }
+            </style>
+            <div class="fr-container">
+                <div class="fr-grid-row fr-grid-row--center fr-grid-row--middle" style="height:100%">
+                    <div class="fr-col-12 fr-col-md-10 fr-col-lg-8">
+                        <div role="alert" class="fr-alert fr-alert--warning fr-mt-4w">
+                            <p class="fr-alert__title">Veuillez activer JavaScript dans les pr&eacute;f&eacute;rences de votre
+                                navigateur pour acc&egrave;der &agrave; cette page.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </noscript>
+
+        <script type="module" src="/assets/dsfr/dist/dsfr.module.min.js"></script>
+        <script nomodule src="/assets/dsfr/dist/dsfr.nomodule.min.js"></script>
+        <script src="/assets/jquery/jquery.min.js"></script>
+        <script src="/assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+        <script src="/resources/javascript/girnum.js{{ assets_cache_busting }}"></script>
+        <script src="/resources/javascript/main.js{{ assets_cache_busting }}"></script>
+
+        {# <script src="/resources/javascript/girnum.min.js{{ assets_cache_busting }}"></script>
+        <script src="/resources/javascript/main.min.js{{ assets_cache_busting }}"></script> #}
+
+                        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const forgotPasswordLink = document.getElementById('forgot-password-link');
+
+            if (!forgotPasswordLink) {
+                return;
+            }
+
+            // Récupérer le formulaire parent du lien
+            const form = forgotPasswordLink.closest('form');
+            if (!form) {
+                return;
+            }
+
+            // Sélectionner le champ de type email dans le formulaire
+            const emailInput = form.querySelector('input[type="email"]');
+            if (!emailInput) {
+                return;
+            }
+
+                                    // Récupérer l'URL de base une seule fois
+            const baseUrl = forgotPasswordLink.getAttribute('href');
+
+            // Fonction pour modifier l'URL au clic
+            function handleForgotPasswordClick(event) {
+                const email = emailInput.value.trim();
+                if (email) {
+                    const separator = baseUrl.includes('?') ? '&' : '?';
+                    const newUrl = baseUrl + separator + 'login=' + encodeURIComponent(email);
+                    forgotPasswordLink.href = newUrl;
+                }
+                // Si le champ est vide, on garde l'URL de base
+            }
+
+            // Écouter le clic sur le lien
+            forgotPasswordLink.addEventListener('click', handleForgotPasswordClick);
+        });
+        </script>
+    </body>
+</html>

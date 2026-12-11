@@ -1,0 +1,42 @@
+<dialog aria-labelledby="fr-modal-selectedOrganizationsAssociationDeletionModal-title" id="selectedOrganizationsAssociationDeletionModal" class="fr-modal" role="dialog">
+    <div class="fr-container fr-container--fluid fr-container-md">
+        <div class="fr-grid-row fr-grid-row--center">
+            <div class="fr-col-12 fr-col-md-8">
+                <div class="fr-modal__body">
+                    <div class="fr-modal__header">
+                        <button class="fr-btn--close fr-btn" aria-controls="selectedOrganizationsAssociationDeletionModal">Fermer</button>
+                    </div>
+                    <form id="selectedOrganizationsAssociationDeletionForm" method="post" action="{{ domain }}/action/organizations-association/selected/delete" class="needs-validation" novalidate>
+                        <input type="hidden" name="current-url" value="{{ currentUrl }}" />
+                        <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}" />
+                        <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}" />
+                        <input type="hidden" name="organizations-association-id" value="{{ organizationsAssociationId }}" />
+                        <div class="fr-modal__content">
+                            <h1 id="fr-modal-selectedOrganizationsAssociationDeletionModal-title" class="fr-modal__title">
+                                <em class="fas fa-users-slash fr-mr-2w"></em>
+                                Suppression de regroupements de collectivit&eacute;s s&eacute;lectionn&eacute;s
+                            </h1>
+                            <div class="fr-ml-0 fr-mb-2w">
+                                <p><strong>Les regroupements de collectivit&eacute;s suivants vont &ecirc;tre supprim&eacute;s :</strong></p>
+                                <pre class="fr-highlight selectedOrganizationsAssociations" style="column-gap: 2rem; column-count:4;  column-rule-width: 0.25rem; column-rule-style:solid; column-rule-color: var(--border-default-blue-france);"></pre>
+                                <p>Cette suppression entra&icirc;tera le retrait des droits de gestion des administrateurs de collectivit&eacute;s associ&eacute;es.<br />
+                                Confirmez-vous cette suppression ?</p>
+                            </div>
+                            <div class="fr-input-group fr-mt-2w">
+                                <label class="fr-label" for="organizations-association-deletion-confirmation">Confirmez cette suppression en saisissant <em>"oui"</em></label>
+                                <input class="fr-input fr-col-3" type="text" id="organizations-association-deletion-confirmation" name="organizations-association-deletion-confirmation" required />
+                                <p id="action-confirmation-input-error" class="fr-error-text">Veuillez saisir la confirmation.</p>
+                            </div>
+                        </div>
+                        <div class="fr-modal__footer">
+                            <ul class="fr-btns-group fr-btns-group--right fr-btns-group--sm fr-btns-group--inline-reverse fr-btns-group--inline-lg fr-btns-group--icon-left">
+                                <li><button class="fr-btn fr-icon-checkbox-line actionVerbeSubmit" type="submit">Valider</button></li>
+                                <li><button class="fr-btn fr-icon-close-circle-line fr-btn--secondary" aria-controls="selectedOrganizationsAssociationDeletionModal">Annuler</button></li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</dialog>

@@ -1,0 +1,24 @@
+{# all table libraries in one included template to ease maintenance #}
+<script src="/assets/tableexport.jquery.plugin/tableExport.min.js"></script>
+{# Strip data-toggle in DSFR panels BEFORE bootstrap-table data-api runs #}
+<script type="text/javascript">
+    if (window.GN && typeof window.GN.stripBootstrapTableDataToggleInTabPanels === 'function') {
+        window.GN.stripBootstrapTableDataToggleInTabPanels();
+    }
+</script>
+<script src="/assets/bootstrap-table/dist/bootstrap-table.min.js"></script>
+<script src="/assets/bootstrap-table/dist/extensions/cookie/bootstrap-table-cookie.min.js"></script>
+<script src="/assets/bootstrap-table/dist/locale/bootstrap-table-fr-FR.min.js"></script>
+<script src="/assets/bootstrap-table/dist/extensions/export/bootstrap-table-export.min.js"></script>
+{#
+  Init on next macrotask so page scripts below (ajax/formatters) are defined first.
+  Strip above already prevented bootstrap-table's data-api from auto-initing.
+  customizeBootstrapTableDefaults runs inside defer before any .bootstrapTable().
+#}
+<script type="text/javascript">
+    setTimeout(function () {
+        if (window.GN && typeof window.GN.deferBootstrapTableInHiddenTabPanels === 'function') {
+            window.GN.deferBootstrapTableInHiddenTabPanels();
+        }
+    }, 0);
+</script>

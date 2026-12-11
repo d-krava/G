@@ -1,0 +1,51 @@
+{#
+SPDX-FileCopyrightText: 2024 Syndicat mixte Gironde Numérique
+
+SPDX-License-Identifier: Apache-2.0
+#}
+
+{% extends 'base.html.twig' %}
+
+{% block style %}
+    {% if gnSettings.env.development %}
+        <link rel="stylesheet" href="/resources/css/timeline.css{{ assets_cache_busting }}"/>
+    {% else %}
+        <link rel="stylesheet" href="/resources/css/timeline.min.css{{ assets_cache_busting }}"/>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    {% autoescape false %}
+        <div class="fr-col-12">
+            <h5>Journal des modifications</h5>
+        </div>
+        {% if releasesError %}
+            <div class="fr-col-12">
+                <div class="fr-alert fr-alert--error">
+                    <p>{{ releasesError }}</p>
+                </div>
+            </div>
+        {% endif %}
+        <div class="fr-col-12">
+            <ul class="timeline timeline--releases">
+                {% if releases is defined and releases is not empty %}
+                    {% for release in releases %}
+                        {% set accent_colors = ['#41516C', '#FBCA3E', '#E24A68', '#1B5F8C', '#4CADAD'] %}
+                        {% set color = accent_colors[loop.index0 % accent_colors|length] %}
+                        <li style="--accent-color:{{ color }}">
+                            <div class="timeline-title">
+                                <span class="tag-name">{{ release.tag_name }}</span>
+                                <span class="tag-date">{{ release.released_at ? release.released_at|date('d/m/Y') : '' }}</span>
+                            </div>
+                            <div class="description">
+                                {{ release.description_html }}
+                            </div>
+                        </li>
+                    {% endfor %}
+                {% elseif not releasesError %}
+                    <li>Aucune note de version n'est disponible pour le moment.</li>
+                {% endif %}
+            </ul>
+        </div>
+    {% endautoescape %}
+{% endblock %}

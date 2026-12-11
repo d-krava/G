@@ -1,0 +1,79 @@
+<script type="text/javascript">
+
+    // Create new application button
+    $('button.create-application').on('click', function() { GN.openModal('createApplicationModal'); });
+
+    var editOrganizationsAssociationUrlTemplate = {{ editOrganizationsAssociationUrlTemplate|json_encode|raw }};
+    var editOrganizationsAssociationUuidPlaceholder = {{ editOrganizationsAssociationUuidPlaceholder|json_encode|raw }};
+
+    var $applicationsTable = $('#applications-table');
+
+    function ajaxRequestApplications(params) {
+        $.ajax({
+            url: '/action/load/applications',
+            method: 'post',
+            data: {
+                'csrf_name': '{{ csrf.name }}',
+                'csrf_value': '{{ csrf.value }}'
+            },
+            success: function (data) {
+                $('#totalApplications').empty().html(data.totalApplications);
+                params.success({'rows': data.rows, 'total': data.total, 'pageSize': data.total});
+            },
+            error: function (er) {
+                params.error(er);
+            }
+        });
+    }
+
+    function loadingTemplateApplications(message) {
+        return '<div class="text-center">Chargement des applications en cours...<br /><div class="spinner-border mt-2" role="status"></div></div>'
+    }
+
+    function applicationUsersFormatter(value, row, index) {
+        if (value > 0) {
+            const usersViewUrl = "{{ url_for('display_users_by_application', {applicationCode: '#CODE#'}) }}";
+            return ['<a href="', usersViewUrl.replace('#CODE#', row.code),'" class="fr-link">',value,'</a>'].join('');
+        } else {
+            return [value].join('');
+        }
+
+    }
+
+    function actionApplicationsFormatter(value, row, index) {
+        var operate = [];
+        var editUrl = editOrganizationsAssociationUrlTemplate.replace(editOrganizationsAssociationUuidPlaceholder, row.uuid);
+        var applicationName = row.name || '';
+        var escapedApplicationName = String(applicationName).replace(/"/g, '&quot;');
+        operate.push('<div class="gn-actions">');
+        operate.push('<button type="button" class="fr-btn fr-btn--sm gn-actions--btn-blue fr-icon-edit-line edit-application" data-toggle="tooltip" data-placement="top" title="&Eacute; l\' application ' + row.name + ' ">&Eacute;diter l\'application ' + row.name + '</button>');
+        operate.push('<button type="button" class="fr-btn fr-btn--sm gn-actions--btn-green fr-icon-user-add-line add-users-to-application" data-toggle="tooltip" data-placement="top" title="Ajouter des utilisateurs &agrave; l\'application ' + escapedApplicationName + '">Ajouter des utilisateurs &agrave; l\'application ' + escapedApplicationName + '</button>');
+        operate.push('<button type="button" class="fr-btn fr-btn--sm gn-actions--btn-red fr-icon-delete-fill delete-application" data-toggle="tooltip" data-placement="top" data-application-code="' + row.code + '" data-application-name="' + (
+        row.name || ''
+        ).replace(/"/g, '&quot;') + '" title="Supprimer l\'application ' + row.name + '">Supprimer l\'application ' + row.name + '</button>');
+        operate.push('</div>');
+        return operate.join('');
+    }
+
+    /* as window.operateEvents is global, we need to merge it with the existing events */
+    window.operateEvents = {
+        ...(window.operateEvents || {}),
+        'click .add-users-to-application': function (e, value, row, index) {
+            openAddUsersToApplicationModal(row.code, row.name || '');
+        },
+        'click .edit-application': function (e, value, row, index) {
+            GN.openModal('editApplicationModal'); // on ouvre d'abord la modale car ses champs sont reset à l'ouverture.
+            const applicationEditionForm = document.querySelector('form#applicationEditionForm');
+            applicationEditionForm.querySelector('input[name="application-code"]').value = row.code;
+            applicationEditionForm.querySelector('input[name="application-name"]').value = row.name;
+            applicationEditionForm.querySelector('textarea[name="application-description"]').value = row.description;
+        },
+        'click .delete-application': function (e, value, row, index) {
+            var code = $(e.currentTarget).data('application-code');
+            var name = $(e.currentTarget).data('application-name');
+            $('#applicationDeleteForm input[name="application-code"]').val(code);
+            $('#application-label-delete').text(name || row.name || '');
+            GN.openModal('deleteApplicationModal');
+        }
+    };
+</script>

@@ -1,0 +1,65 @@
+<div class="fr-col-12">
+    <ul class="fr-tags-group">
+        <li>
+            <span class="fr-tag">
+                Nombre d'applications
+                <span id="totalApplications" class="badge badge-light ml-3">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">
+                            Chargement...
+                        </span>
+                    </div>
+                </span>
+            </span>
+        </li>
+    </ul>
+</div>
+<div class="gn-main-content fr-col-12">
+    <div id="applications-toolbar">
+        <ul class="fr-btns-group fr-btns-group--sm fr-btns-group--inline">
+            <li>
+                <button class="fr-btn create-application">
+                    <em class="fas fa-plus mr-1"></em>
+                    Ajouter une nouvelle application
+                </button>
+            </li>
+        </ul>
+    </div>
+    <table aria-describedby="Liste des applications"
+        id="applications-table"
+        class="table-sm table-striped"
+        data-icon-size="sm"
+        data-locale="fr-FR"
+        data-toggle="table"
+        data-toolbar="#applications-toolbar"
+        data-pagination="true"
+        data-search="true"
+        data-show-export="true"
+        data-export-data-type="all"
+        data-export-types="['csv']"
+        data-show-columns="true"
+        data-page-size="25"
+        data-page-list="[25, 50, 100, all]"
+        data-loading-template="loadingTemplateApplications"
+        data-ajax="ajaxRequestApplications">
+        <thead>
+            <tr>
+                <th data-field="code" data-sortable="true" data-align="left" data-width="12" data-width-unit="%">
+                    Code
+                </th>
+                <th data-field="name" data-sortable="true" data-align="left" data-width="22" data-width-unit="%">
+                    Nom
+                </th>
+                <th data-field="description" data-sortable="true" data-align="left" data-width="45" data-width-unit="%">
+                    Description
+                </th>
+                <th data-field="numberOfUsers" data-sortable="true" data-align="left" data-formatter="applicationUsersFormatter" data-width="13" data-width-unit="%">
+                    Nb utilisateur(s)
+                </th>
+                <th data-formatter="actionApplicationsFormatter" data-searchable="false" data-events="window.operateEvents" data-align="center" data-width="8" data-width-unit="%">
+                    Action
+                </th>
+            </tr>
+        </thead>
+    </table>
+</div>

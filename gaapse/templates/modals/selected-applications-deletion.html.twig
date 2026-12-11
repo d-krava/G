@@ -1,0 +1,42 @@
+<dialog aria-labelledby="fr-modal-selectedApplicationsDeletionModal-title" id="selectedApplicationsDeletionModal" class="fr-modal" role="dialog">
+    <div class="fr-container fr-container--fluid fr-container-md">
+        <div class="fr-grid-row fr-grid-row--center">
+            <div class="fr-col-12 fr-col-md-8">
+                <div class="fr-modal__body">
+                    <div class="fr-modal__header">
+                        <button class="fr-btn--close fr-btn" aria-controls="selectedApplicationsDeletionModal">Fermer</button>
+                    </div>
+                    <form id="selectedApplicationsDeletionForm" method="post" action="{{ domain }}/action/application/selected/delete" class="needs-validation" novalidate>
+                        <input type="hidden" name="current-url" value="{{ currentUrl }}" />
+                        <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}" />
+                        <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}" />
+                        <input type="hidden" name="application-code" value="{{ applicationCode }}" />
+                        <div class="fr-modal__content">
+                            <h1 id="fr-modal-selectedApplicationsDeletionModal-title" class="fr-modal__title">
+                                <em class="fas fa-tablet fr-mr-2w"></em>
+                                Suppression des applications s&eacute;lectionn&eacute;s
+                            </h1>
+                            <div class="fr-ml-0 fr-mb-2w">
+                                <p><strong>Les applications suivantes vont &ecirc;tre supprim&eacute;es :</strong></p>
+                                <pre class="fr-highlight selectedApplications" style="column-gap: 2rem; column-count:4;  column-rule-width: 0.25rem; column-rule-style:solid; column-rule-color: var(--border-default-blue-france);"></pre>
+                                <p>Cette suppression entra&icirc;tera le retrait des droits d'acc&egrave;s aux personnes associ&eacute;es &agrave; chacune d'elles.<br />
+                                Confirmez-vous cette suppression ?</p>
+                            </div>
+                            <div class="fr-input-group fr-mt-2w">
+                                <label class="fr-label" for="action-confirmation">Confirmez cette suppression en saisissant <em>"oui"</em></label>
+                                <input class="fr-input fr-col-3" type="text" id="applications-deletion-confirmation" name="applications-deletion-confirmation" required />
+                                <p id="action-confirmation-input-error" class="fr-error-text">Veuillez saisir la confirmation.</p>
+                            </div>
+                        </div>
+                        <div class="fr-modal__footer">
+                            <ul class="fr-btns-group fr-btns-group--right fr-btns-group--sm fr-btns-group--inline-reverse fr-btns-group--inline-lg fr-btns-group--icon-left">
+                                <li><button class="fr-btn fr-icon-checkbox-line actionVerbeSubmit" type="submit">Valider</button></li>
+                                <li><button class="fr-btn fr-icon-close-circle-line fr-btn--secondary" aria-controls="selectedApplicationsDeletionModal">Annuler</button></li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</dialog>

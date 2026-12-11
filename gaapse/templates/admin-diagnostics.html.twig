@@ -1,0 +1,373 @@
+{#
+SPDX-FileCopyrightText: 2025 Syndicat mixte Gironde Numérique
+
+SPDX-License-Identifier: Apache-2.0
+#}
+
+{% extends 'base.html.twig' %}
+
+{% block content %}
+<div class="fr-container fr-container--fluid fr-mb-4w">
+    <h1 class="fr-h4">Diagnostics système</h1>
+    <p class="fr-text--sm">Page privée réservée aux administrateurs GN (<code>/_admin/diagnostics</code>).</p>
+
+    <div class="fr-tabs fr-mb-1v">
+        <ul class="fr-tabs__list" role="tablist" aria-label="Diagnostics système">
+            <li role="presentation">
+                <button id="diag-requirements-tab" class="fr-tabs__tab" tabindex="0" role="tab" aria-selected="true" aria-controls="diag-requirements">Prérequis PHP</button>
+            </li>
+            <li role="presentation">
+                <button id="diag-connections-tab" class="fr-tabs__tab" tabindex="-1" role="tab" aria-selected="false" aria-controls="diag-connections">Connexions Redis &amp; LDAP</button>
+            </li>
+            <li role="presentation">
+                <button id="diag-proxy-tab" class="fr-tabs__tab" tabindex="-1" role="tab" aria-selected="false" aria-controls="diag-proxy">Proxy / adresses IP</button>
+            </li>
+        </ul>
+
+        <div id="diag-requirements" class="fr-tabs__panel fr-tabs__panel--selected fr-py-0" role="tabpanel" aria-labelledby="diag-requirements-tab" tabindex="0">
+            <div class="fr-table fr-table--bordered fr-table--layout-fixed">
+                <div class="fr-table__wrapper">
+                    <div class="fr-table__container">
+                        <div class="fr-table__content">
+                            <table>
+                                <caption class="fr-text--lead">Prérequis PHP</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Élément</th>
+                                        <th scope="col">État</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <th scope="row">Version PHP</th>
+                                        <td>
+                                            <span class="d-inline-flex align-items-center flex-wrap" style="gap: 0.5rem">
+                                                <code class="fr-mb-0">{{ requirements.php_version|e('html_attr') }}</code>
+                                                {% if requirements.php_version_ok %}
+                                                    <span class="fr-badge fr-badge--success">OK</span>
+                                                {% else %}
+                                                    <span class="fr-badge fr-badge--error">≥ {{ requirements.min_php_version|e('html_attr') }} requis</span>
+                                                {% endif %}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% for extension in requirements.extensions %}
+                                        <tr>
+                                            <th scope="row"><code>{{ extension.name|e('html_attr') }}</code></th>
+                                            <td>
+                                                <span class="d-inline-flex align-items-center">
+                                                    {% if extension.loaded %}
+                                                        <span class="fr-badge fr-badge--success">chargée</span>
+                                                    {% else %}
+                                                        <span class="fr-badge fr-badge--error">manquante</span>
+                                                    {% endif %}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                    <tr>
+                                        <th scope="row">Xdebug</th>
+                                        <td>
+                                            <span class="d-inline-flex align-items-center flex-wrap" style="gap: 0.5rem">
+                                                {% if requirements.xdebug.loaded %}
+                                                    {% if requirements.xdebug.active %}
+                                                        <span class="fr-badge fr-badge--warning">actif</span>
+                                                    {% else %}
+                                                        <span class="fr-badge fr-badge--info">chargé (mode off)</span>
+                                                    {% endif %}
+                                                    <span class="fr-mb-0"><code>{{ requirements.xdebug.mode|e('html_attr') }}</code></span>
+                                                {% else %}
+                                                    <span class="fr-badge fr-badge--success">non chargé</span>
+                                                {% endif %}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% for setting in requirements.xdebug.settings %}
+                                        <tr>
+                                            <th scope="row"><code>{{ setting.name|e('html_attr') }}</code></th>
+                                            <td><code>{{ setting.value|e('html_attr') }}</code></td>
+                                        </tr>
+                                    {% endfor %}
+                                    <tr>
+                                        <th scope="row">OPcache</th>
+                                        <td>
+                                            <span class="d-inline-flex align-items-center flex-wrap" style="gap: 0.5rem">
+                                                {% if requirements.opcache.loaded %}
+                                                    {% if requirements.opcache.enabled %}
+                                                        <span class="fr-badge fr-badge--success">activé</span>
+                                                    {% else %}
+                                                        <span class="fr-badge fr-badge--error">désactivé</span>
+                                                    {% endif %}
+                                                    {% if requirements.opcache.summary %}
+                                                        <span class="fr-mb-0">{{ requirements.opcache.summary|e('html_attr') }}</span>
+                                                    {% endif %}
+                                                {% else %}
+                                                    <span class="fr-badge fr-badge--error">non chargé</span>
+                                                {% endif %}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% for setting in requirements.opcache.settings %}
+                                        <tr>
+                                            <th scope="row"><code>{{ setting.name|e('html_attr') }}</code></th>
+                                            <td><code>{{ setting.value|e('html_attr') }}</code></td>
+                                        </tr>
+                                    {% endfor %}
+                                    {% for stat in requirements.opcache.runtime %}
+                                        <tr>
+                                            <th scope="row">{{ stat.label|e('html_attr') }}</th>
+                                            <td><code>{{ stat.value|e('html_attr') }}</code></td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="diag-connections" class="fr-tabs__panel fr-py-0" role="tabpanel" aria-labelledby="diag-connections-tab" tabindex="0">
+            <div class="fr-table fr-table--bordered fr-table--layout-fixed fr-mb-2w">
+                <div class="fr-table__wrapper">
+                    <div class="fr-table__container">
+                        <div class="fr-table__content">
+                            <table>
+                                <caption class="fr-text--lead">Redis</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Usage</th>
+                                        <th scope="col">Endpoint</th>
+                                        <th scope="col">Résultat</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for redis in connections.redis %}
+                                        <tr>
+                                            <th scope="row">{{ redis.label|e('html_attr') }}</th>
+                                            <td><code>{{ redis.endpoint|e('html_attr') }}</code></td>
+                                            <td>
+                                                <span class="d-inline-flex align-items-center flex-wrap" style="gap: 0.5rem">
+                                                    {% if redis.ok %}
+                                                        <span class="fr-badge fr-badge--success">OK</span>
+                                                        <span class="fr-mb-0">{{ redis.message|e('html_attr') }}</span>
+                                                    {% else %}
+                                                        <span class="fr-badge fr-badge--error">échec</span>
+                                                        <span class="fr-mb-0">{{ redis.message|e('html_attr') }}</span>
+                                                    {% endif %}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="fr-table fr-table--bordered fr-table--layout-fixed">
+                <div class="fr-table__wrapper">
+                    <div class="fr-table__container">
+                        <div class="fr-table__content">
+                            <table>
+                                <caption class="fr-text--lead">LDAP (bind)</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Serveur</th>
+                                        <th scope="col">Hôte</th>
+                                        <th scope="col">Résultat</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for ldap in connections.ldap %}
+                                        <tr>
+                                            <th scope="row">{{ ldap.label|e('html_attr') }}</th>
+                                            <td><code>{{ ldap.host|e('html_attr') }}</code></td>
+                                            <td>
+                                                <span class="d-inline-flex align-items-center flex-wrap" style="gap: 0.5rem">
+                                                    {% if ldap.ok %}
+                                                        <span class="fr-badge fr-badge--success">OK</span>
+                                                        <span class="fr-mb-0">{{ ldap.message|e('html_attr') }}</span>
+                                                    {% else %}
+                                                        <span class="fr-badge fr-badge--error">échec</span>
+                                                        <span class="fr-mb-0">{{ ldap.message|e('html_attr') }}</span>
+                                                    {% endif %}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fr-table fr-table--bordered fr-table--layout-fixed fr-mt-2w">
+                <div class="fr-table__wrapper">
+                    <div class="fr-table__container">
+                        <div class="fr-table__content">
+                            <table>
+                                <caption>
+                                    <span class="fr-text--lead">LDAP lastbind (<code>LDAP_USE_LASTBIND</code>)</span>
+                                    <p class="fr-text--sm fr-mb-0 fr-mt-1v">
+                                        Concerne la récupération de la date de dernière connexion des utilisateurs :
+                                        attribut OpenLDAP lastbind si <code>LDAP_USE_LASTBIND</code> est actif, sinon Redis
+                                        (<code>LDAP_REDIS_*</code> / SlapdLastBind).
+                                    </p>
+                                </caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Élément</th>
+                                        <th scope="col">État</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <th scope="row">Activé</th>
+                                        <td>
+                                            <span class="d-inline-flex align-items-center flex-wrap" style="gap: 0.5rem">
+                                                {% if connections.lastbind.enabled %}
+                                                    <span class="fr-badge fr-badge--info">oui</span>
+                                                    <span class="fr-mb-0">Source : attribut OpenLDAP lastbind</span>
+                                                {% else %}
+                                                    <span class="fr-badge fr-badge--success">non</span>
+                                                    <span class="fr-mb-0">Source : Redis last-binds (<code>LDAP_REDIS_*</code> / SlapdLastBind)</span>
+                                                {% endif %}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Attribut</th>
+                                        <td><code>{{ connections.lastbind.attribute|e('html_attr') }}</code></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Hôtes distincts (LDAP_SERVERS)</th>
+                                        <td><code>{{ connections.lastbind.ldap_servers_count }}</code></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if connections.lastbind.multi_server_warning %}
+                <div class="fr-alert fr-alert--warning fr-mt-2w" role="alert">
+                    <h3 class="fr-alert__title">Attention topologie multi-réplicas + lastbind LDAP</h3>
+                    <p>
+                        <code>LDAP_USE_LASTBIND</code> est actif et plusieurs serveurs sont définis dans
+                        <code>LDAP_SERVERS</code>. C’est possible si c’est un choix volontaire, à condition que
+                        l’attribut lastbind LDAP (<code>LDAP_LASTBIND_ATTRIBUTE</code>) soit cohérent et à jour sur
+                        tous les nœuds (réplication / forward lastbind LDAP, ou un seul nœud source derrière
+                        <code>LDAP_SERVER</code>). Sinon, préférer Redis last-binds
+                        (<code>LDAP_USE_LASTBIND=false</code>) ou un seul nœud LDAP.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div id="diag-proxy" class="fr-tabs__panel fr-py-0" role="tabpanel" aria-labelledby="diag-proxy-tab" tabindex="0">
+            <p class="fr-text--sm fr-mt-2w">
+                Utilisez cet onglet derrière Caddy ou un reverse proxy pour configurer
+                <code>TRUSTED_PROXIES</code> (en général <strong>REMOTE_ADDR</strong>, l’IP du proxy vu par Apache).
+            </p>
+
+            <div class="fr-table fr-table--bordered fr-table--layout-fixed fr-mb-2w">
+                <div class="fr-table__wrapper">
+                    <div class="fr-table__container">
+                        <div class="fr-table__content">
+                            <table>
+                                <caption class="fr-text--lead">Résolution côté application</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Source</th>
+                                        <th scope="col">Valeur</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <th scope="row"><code>REMOTE_ADDR</code></th>
+                                        <td><code>{{ proxy.remote_addr|default('—')|e('html_attr') }}</code></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row"><code>ip_address</code> (middleware IpAddress)</th>
+                                        <td><code>{{ proxy.resolved_ip|default('—')|e('html_attr') }}</code></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">URI scheme (ProxyDetection)</th>
+                                        <td><code>{{ proxy.request_scheme|e('html_attr') }}</code></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">URI host</th>
+                                        <td><code>{{ proxy.request_host|e('html_attr') }}</code></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row"><code>$_SERVER['HTTPS']</code></th>
+                                        <td><code>{{ proxy.https_server|default('—')|e('html_attr') }}</code></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row"><code>TRUSTED_PROXIES</code> (config)</th>
+                                        <td>
+                                            {% if proxy.trusted_proxies is empty %}
+                                                <em>vide</em>
+                                            {% else %}
+                                                <code>{{ proxy.trusted_proxies|join(' ')|e('html_attr') }}</code>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">IpAddress vérifie les en-têtes proxy</th>
+                                        <td>{{ proxy.proxy_headers_checked ? 'oui' : 'non' }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fr-table fr-table--bordered fr-table--layout-fixed">
+                <div class="fr-table__wrapper">
+                    <div class="fr-table__container">
+                        <div class="fr-table__content">
+                            <table>
+                                <caption class="fr-text--lead">En-têtes HTTP liés au proxy</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">En-tête</th>
+                                        <th scope="col">Valeur</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if proxy.headers is empty %}
+                                        <tr>
+                                            <td colspan="2"><em>Aucun en-tête proxy présent sur cette requête.</em></td>
+                                        </tr>
+                                    {% else %}
+                                        {% for name, value in proxy.headers %}
+                                            <tr>
+                                                <th scope="row"><code>{{ name|e('html_attr') }}</code></th>
+                                                <td><code>{{ value|e('html_attr') }}</code></td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if proxy.remote_addr and proxy.trusted_proxies is empty %}
+                <div class="fr-alert fr-alert--info fr-mt-2w">
+                    <p class="fr-alert__title">Suggestion TRUSTED_PROXIES</p>
+                    <p>
+                        <code>TRUSTED_PROXIES='{{ proxy.remote_addr|e('html_attr') }}'</code>
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,176 @@
+{% extends 'base.html.twig' %}
+
+{% block menu %}
+{% autoescape false %}
+<div class="fr-col-12">
+    <ul class="fr-tags-group">
+        <li>
+            <span class="fr-tag">Nombre de domaine(s)
+                <span id="totalOrganizations" class="badge badge-light ml-3">
+                    {{ organizations?.totalOrganizations }}
+                </span>
+            </span>
+        </li>
+        <li>
+            <span class="fr-tag">Nombre total de membre(s)
+                <span id="totalUsers" class="badge badge-light ml-3">
+                    {{ organizations?.totalUsers }}
+                </span>
+            </span>
+        </li>
+        <li>
+            <span class="fr-tag">Nombre total de membre(s) désactivé(s)
+                <span id="totalDeactivatedUsers" class="badge badge-light ml-3">
+                    {{ organizations?.totalDeactivatedUsers }}
+                </span>
+            </span>
+        </li>
+        </ul>
+</div>
+{% endautoescape %}
+{% endblock %}
+
+{% block content %}
+{% autoescape false %}
+
+<div class="fr-col-12">
+    <div id="organizations-toolbar">
+        <ul class="fr-btns-group fr-btns-group--sm fr-btns-group--inline">
+            <li>
+                <button class="fr-btn create-organization">
+                    <em class="fas fa-plus mr-1"></em>Cr&eacute;er un nouveau domaine
+                </button>
+            </li>
+            <li>
+                <a class="fr-btn fr-btn--secondary" href="{{ domain }}/administration/historique">
+                    <em class="fas fa-history mr-1"></em>Historique des actions
+                </a>
+            </li>
+        </ul>
+    </div>
+    <table
+        id="organization-table" class="gn-table--with-col-actions"
+        data-toggle="table"
+        data-toolbar="#organizations-toolbar"
+        data-sort-name="name"
+        data-sort-order="asc"
+        data-show-export="true"
+        data-export-data-type="all"
+        data-export-types="['csv']"
+        data-show-columns="true"
+        data-total-not-filtered-field="totalNotFiltered"
+        data-loading-template="loadingTemplate"
+        data-ajax="ajaxRequestListOrganizations"
+        data-cookie="true"
+        data-cookie-id-table="organization-table"
+        >
+        <thead>
+            <tr>
+                <th data-field="name" data-formatter="organizationFormatter" data-sortable="true" data-searchable="true" data-search-formatter="false" data-width="33" data-width-unit="%">Domaine</th>
+                {% if helper.isGemelEnabled %}
+                    <th data-field="isMailDomain" data-formatter="mailDomainFormatter" data-sortable="true" data-searchable="true" data-search-formatter="true" data-width="12" data-width-unit="%">Domaine Mail</th>
+                {% endif %}
+                <th data-field="siret" data-formatter="organizationSiretFormatter" data-sortable="true" data-searchable="true" data-events="window.operateEvents" data-halign="center" data-align="right" data-search-formatter="false" data-width="15" data-width-unit="%">Num&eacute;ro <abbr title="Système Informatique pour le Répertoire des Établissements">SIRET</abbr></th>
+                <th data-field="numberOfUsers" data-sortable="true" data-width="10" data-width-unit="%">Nb membres</th>
+                <th data-field="numberOfDeactivatedUsers" data-sortable="true" data-width="10" data-width-unit="%">Nb désactivés</th>
+                <th data-field="numberOfAdmins" data-sortable="true" data-filter-control="input" data-sortable="true" data-width="13" data-width-unit="%">Nb administrateur</th>
+                <th data-formatter="operateFormatter" data-align="center" data-searchable="false" data-width="8" data-width-unit="%">Actions</th>
+            </tr>
+        </thead>
+    </table>
+</div>
+
+{# Create organization modal #}
+{{ include('modals/create-organization.html.twig') }}
+
+{# Edit organization Siret modal #}
+{{ include('modals/edit-organization-siret.html.twig') }}
+
+{# Delete organization modal #}
+{{ include('modals/delete-organization.html.twig') }}
+
+{% endautoescape %}
+{% endblock %}
+
+{% block script %}
+
+{{ include('scripts/table-utils.html.twig') }}
+
+<script type="text/javascript">
+    function ajaxRequestListOrganizations(params) {
+        $.ajax({
+            url: '/action/load/organizations',
+            method: 'post',
+            data: {
+                'csrf_name': '{{ csrf.name }}',
+                'csrf_value': '{{ csrf.value }}'
+            }
+        })
+        .then(function(data) {
+            params.success(data);
+        })
+        .catch(function(er) {
+            params.error(er);
+        });
+    }
+
+    function organizationFormatter(value, row, index) {
+        return [
+            '<a href="/administration/' + row.name + '"><b>' + row.name.toUpperCase() + '</b></a>'
+        ].join('');
+    }
+
+    function mailDomainFormatter(value, row, index) {
+        if(value) {
+            return '<a class="fr-badge fr-badge--sm fr-badge--info fr-badge--no-icon" href="{{ gemelAdminBaseUrl }}/' + row.name + '" target="_blank" title="Administrer le domaine mail '+ row.name.toUpperCase() +' sur GEMEL"><span class="fr-icon--sm fr-mr-1w fr-icon-mail-fill" aria-hidden="true"></span>domaine mail</p>';
+        }
+    }
+
+    function organizationSiretFormatter(value, row, index) {
+        const cellContent = row?.siret?.length ? row.siret : '<em>Saisir le SIRET</em>';
+        return [
+            cellContent,
+            '&nbsp;&nbsp;',
+            '<button class="fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-icon-pencil-fill edit-siret" title="Éditer le SIRET du domaine ' + row.name +'">Éditer le SIRET du domaine ' + row.name + '</button>'
+        ].join('');
+    }
+
+    function operateFormatter(value, row, index) {
+        var operate = [];
+        operate.push('<div class="gn-actions">');
+        {% if user.rank.value is same as(enum('Gaapse\\Entity\\Enum\\Rank').ADMINGN.value) %}
+            operate.push('<a href="administrateur/' + row.name + '" class="fr-btn fr-btn--sm gn-actions--btn-green fr-icon-eye-line" title="Consulter en mode administrateur du domaine">Consulter en mode administrateur du domaine</a>');
+        {% endif %}
+        operate.push('<a href="administration/' + row.name + '" class="fr-btn fr-btn--sm gn-actions--btn-blue fr-icon-admin-line" title="&Eacute;diter le domaine ' + row.name + '"></a>',
+            '<button type="button" class="fr-btn fr-btn--sm gn-actions--btn-red fr-icon-delete-fill delete-organization" data-toggle="tooltip" data-placement="top" data-organization="' + row.name + '" title="Supprimer le domaine ' + row.name + '">Supprimer le domaine ' + row.name + '</button>');
+        operate.push('</div>');
+        return operate.join('');
+    }
+
+    function loadingTemplate(message) {
+        return '<div class="text-center">Chargement des domaines en cours...<br /><div class="spinner-border mt-2" role="status"></div></div>'
+    }
+
+    // Create new organization button
+    $('button.create-organization').on('click', function() { GN.openModal('createOrganizationModal'); });
+
+    $('#organization-table').on('click', 'button.delete-organization', function(){
+        var organization = $(this).data('organization');
+        $('#deleteOrganizationModal input[name="organization-name"]').val(organization);
+        $('#deleteOrganizationModal span.organization-name').text(organization);
+        GN.openModal('deleteOrganizationModal');
+    });
+
+    window.operateEvents = {
+        'click .edit-siret': function(e, value, row, index) {
+            console.log(e, value, row, index)
+            /* Because form elements are reset on GN.openModal, we set values after GN.openModal */
+            GN.openModal('editOrganizationSiretModal');
+            $('#editOrganizationSiretModal input[name="organization-name"]').val(row.name);
+            $('#editOrganizationSiretModal span.domainName').text(row.name);
+            $('#editOrganizationSiretModal input[name="siret-number"]').val(row?.siret);
+        }
+    }
+</script>
+
+{% endblock %}

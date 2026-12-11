@@ -1,0 +1,106 @@
+{% extends 'base.html.twig' %}
+
+{% block style %}
+
+<link rel="stylesheet" href="/resources/css/portail.min.css{{ assets_cache_busting }}" />
+
+{% endblock %}
+
+{% block content %}
+{% autoescape false %}
+<div class="fr-col-12">
+    <section id="section1">
+        <div class="fr-container">
+            <div class="fr-grid-row">
+                <div class="fr-col-12">
+                    <div class="banner">
+                        <div class="fr-grid-row fr-grid-row--center " style="width:100%">
+                            <div class="fr-col-lg-9">
+                                <h1>Un compte unique pour acc&eacute;der aux diff&eacute;rents services de {{ personalization.entity }}.</h1>
+                                {% if user %}
+                                    {% if user.rank.value is same as(enum('Gaapse\\Entity\\Enum\\Rank').ADMINGN.value) %}
+                                        <a href="{{ domain }}/administration/{{ user.organizationName }}" class="btn">J'administre ma collectivit&eacute;</a>
+                                    {% elseif user.rank.value is same as(enum('Gaapse\\Entity\\Enum\\Rank').ADMINGN.value) %}
+                                        <a href="{{ domain }}/administration" class="btn">J'acc&eacute;de &agrave; l'administration</a>
+                                    {% else %}
+                                        <a href="{{ domain }}/compte" class="btn">J'acc&eacute;de &agrave; mon compte</a>
+                                    {% endif %}
+                                {% else %}
+                                    <a href="{{ domain }}/connexion" class="btn">Je me connecte</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="section2">
+        <div class="fr-container">
+            <div class="fr-grid-row">
+                <div class="fr-col-12">
+                    <h2 class="text-center">Les avantages</h2>
+                    <div class="encart_avantages">
+                        <div class="fr-grid-row fr-grid-row--center ">
+                            <div class="fr-col-10">
+                                <div class="avantage">G&eacute;rez vos informations g&eacute;n&eacute;rales de votre compte d'acc&egrave;s &agrave; la plateforme de service {{ personalization.entity }}.</div>
+                                <div class="avantage">En tant qu'administrateur d'une collectivit&eacute;, g&eacute;rez les comptes utilisateurs de votre collectivit&eacute;, simplifiant la gestion des droits d'acc&egrave;s et des autorisations.</div>
+                                <div class="avantage">Vous vous assurez que l'ensemble de votre collectivit&eacute; respecte les r&eacute;glementations en mati&egrave;re de confidentialit&eacute; et de s&eacute;curit&eacute; des donn&eacute;es.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% if personalization.service_home_gemel is same as(true) %}
+        <section id="section3">
+            <div class="fr-container">
+                <div class="fr-grid-row">
+                    <div class="fr-col-12">
+                        <h2 class="text-center">Pour aller plus loin</h2>
+                    </div>
+                </div>
+                <div class="fr-grid-row fr-grid-row--center">
+                    <div class="fr-col-12 fr-col-md-6">
+                        <div class="encart_more encart_more_gemel fr-mr-md-3v">
+                            <div class="fr-grid-row fr-grid-row--center">
+                                <div class="fr-col-10 fr-col-lg-8 text-center">
+                                    <div class="picto-app"></div>
+                                    <h4>Gemel</h4>
+                                    <p>G&eacute;rez votre bo&icirc;te email</p>
+                                    {% if user %}
+                                    {% if user.rank.value is same as(enum('Gaapse\\Entity\\Enum\\Rank').ADMIN.value) %}
+                                    <a href="https://gemel.girondenumerique.fr/administration/{{ user.organizationName }}" class="btn">J'administre ma collectivit&eacute;</a>
+                                    {% elseif user.rank.value is same as(enum('Gaapse\\Entity\\Enum\\Rank').ADMINGN.value) %}
+                                    <a href="https://gemel.girondenumerique.fr/administration" class="btn">J'acc&eacute;de &agrave; l'administration</a>
+                                    {% else %}
+                                    <a href="https://gemel.girondenumerique.fr/compte" class="btn">J'acc&eacute;de &agrave; mon compte</a>
+                                    {% endif %}
+                                    {% else %}
+                                    <a class="btn" href="https://gemel.girondenumerique.fr">Je me connecte</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {# <div class="fr-col-12 fr-col-md-6">
+                        <div class="encart_more encart_more_bureaudelagent fr-ml-md-3v">
+                            <div class="fr-grid-row fr-grid-row--center">
+                                <div class="fr-col-10 fr-col-lg-8 text-center">
+                                    <div class="picto-app"></div>
+                                    <h4>Bureau de l'agent</h4>
+                                    <p>G&eacute;rez votre collectivit&eacute;<br />sur une plateforme unique</p>
+                                    <a class="btn" href="http://index.girondenumerique.com">Je me connecte</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div> #}
+                </div>
+            </div>
+        </section>
+    {% endif %}
+</div>
+
+{% endautoescape %}
+{% endblock %}

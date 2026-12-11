@@ -1,0 +1,55 @@
+<div class="fr-col-12">
+    <ul class="fr-tags-group">
+        <li>
+            <span class="fr-tag">Nombre de regroupements de collectivités <span id="totalOrganizationsAssociations" class="badge badge-light ml-3">
+                <div class="spinner-border" role="status">
+                    <span class="sr-only">Chargement...</span>
+                </div></span>
+            </span>
+        </li>
+    </ul>
+</div>
+<div class="gn-main-content fr-col-12">
+    <div id="organizations-associations-toolbar">
+        <ul class="fr-btns-group fr-btns-group--sm fr-btns-group--inline">
+            <li>
+                <a href="/configuration/nouveau-regroupement" class="fr-btn">
+                    <span class="fr-icon-add-circle-line fr-mr-1w" aria-hidden="true"></span>Ajouter un regroupement de collectivités
+                </a>
+            </li>
+            <li>
+                <button id="deleteSelectedOrganizationsAssociations" class="fr-btn gn-btn--red" disabled>
+                    <em class="fas fa-trash-alt fr-mr-1w"></em>Supprimer la s&eacute;lection
+                </button>
+            </li>
+        </ul>
+    </div>
+    <table
+        aria-describedby="Liste des regroupements de collectivités"
+        id="organizations-associations-table"
+        class="table-sm table-striped"
+        data-icon-size="sm"
+        data-locale="fr-FR"
+        data-toggle="table"
+        data-toolbar="#organizations-associations-toolbar"
+        data-pagination="true"
+        data-search="true"
+        data-show-export="true"
+        data-export-data-type="all"
+        data-export-types="['csv']"
+        data-show-columns="true"
+        data-page-size="25"
+        data-page-list="[25, 50, 100, all]"
+        data-loading-template="loadingTemplateOrganizationsAssociations"
+        data-ajax="ajaxRequestOrganizationsAssociations">
+        <thead>
+            <tr>
+                <th data-field="selection" data-checkbox="true" data-align="center" data-width="2" data-width-unit="%"></th>
+                <th data-field="name" data-sortable="true" data-align="left" data-width="18" data-width-unit="%">Nom</th>
+                <th data-field="organizations" data-formatter="organizationsFormatter" data-sortable="true" data-align="left" data-width="47" data-width-unit="%">Collectivit&eacute;s concern&eacute;es</th>
+                <th data-field="authorizedAdministrators" data-formatter="authorizedAdministratorsFormatter" data-sortable="true" data-align="left" data-width="25" data-width-unit="%">Administrateur(s) autorisé(s)</th>
+                <th data-formatter="actionOrganizationsAssociationsFormatter" data-searchable="false" data-events="window.operateEvents" data-align="center" data-width="8" data-width-unit="%">Action</th>
+            </tr>
+        </thead>
+    </table>
+</div>

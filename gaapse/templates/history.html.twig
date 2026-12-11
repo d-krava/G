@@ -1,0 +1,139 @@
+{% extends 'base.html.twig' %}
+
+{% block content %}
+{% autoescape false %}
+
+<div class="fr-col-12">
+    <table
+        id="history-table"
+        data-toggle="table"
+        data-toolbar="#toolbar"
+        data-sort-name="date"
+        data-sort-order="desc"
+        data-show-export="true"
+        data-export-data-type="all"
+        data-export-types="['csv', 'json']"
+        data-show-columns="true"
+        data-total-not-filtered-field="totalNotFiltered"
+        data-ajax="ajaxRequestLogs">
+        <thead>
+            <tr>
+                <th data-field="date" data-sortable="true" data-width="15" data-width-unit="%">Date</th>
+                <th data-field="action" data-formatter="actionFormatter" data-sortable="true" data-width="25" data-width-unit="%">Action</th>
+                <th data-field="executor" data-formatter="executorFormatter" data-sortable="true" data-width="30" data-width-unit="%">Ex&eacute;cutant</th>
+                <th data-field="concernedUser" data-formatter="concernedFormatter" data-sortable="true" data-width="30" data-width-unit="%">Concern&eacute;</th>
+            </tr>
+        </thead>
+    </table>
+</div>
+
+{% endautoescape %}
+{% endblock %}
+
+{% block script %}
+
+{{ include('scripts/table-utils.html.twig') }}
+
+<script type="text/javascript">
+    var $historyTable = $('#history-table');
+    $historyTable.on('post-body.bs.table', (e, name, args) => {
+        $('.tip').each(function () {
+            $('#' + $(this).data('tip')).hide();
+            $(this).tooltip(
+                {
+                    html: true,
+                    trigger: 'hover focus click',
+                    placement: 'auto',
+                    customClass: 'gn-tooltip',
+                    boundary: 'window',
+                    title: $('#' + $(this).data('tip')).html()
+                }).on('show.bs.tooltip', function () {
+                    $('.gn-tooltip').tooltip('hide');
+                });
+        });
+
+    });
+    $(document).on('click touch', '.gn-tooltip', function (e) {
+        $(this).tooltip('hide');
+    });
+
+    function ajaxRequestLogs(params) {
+        var url = "{{ logsAjaxUrl|default('/action/load/logs') }}";
+        var data;
+        var organizationName = "{{ organizationName }}";
+        if (organizationName) {
+            url += '/' + organizationName;
+            data = {
+                'csrf_name': '{{ csrf.name }}',
+                'csrf_value': '{{ csrf.value }}',
+                'organization-name': organizationName
+            };
+        } else {
+            data = {
+                'csrf_name': '{{ csrf.name }}',
+                'csrf_value': '{{ csrf.value }}'
+            };
+        }
+
+        $.ajax({
+            url: url,
+            method: 'post',
+            data: data,
+            success: function (data) {
+                params.success({
+                    'rows': data.rows,
+                    'total': data.total,
+                    'pageSize': data.total
+                })
+            },
+            error: function (er) {
+                params.error(er);
+            }
+        });
+    }
+
+    function actionFormatter(value, row, index) {
+        var action = '<span class="badge tip text-white bg-';
+        if (value === '{{ enum('Gaapse\\Entity\\Enum\\Action').ADDUSER.value }}'
+            || value === '{{ enum('Gaapse\\Entity\\Enum\\Action').ADDUSERAPI.value }}'
+            || value === '{{ enum('Gaapse\\Entity\\Enum\\Action').ADDORGANIZATION.value }}'
+            || value === '{{ enum('Gaapse\\Entity\\Enum\\Action').ADDMASSIVEUSER.value }}'
+            || value === '{{ enum('Gaapse\\Entity\\Enum\\Action').REACTIVATEUSER.value }}') {
+            action += 'success';
+        } else if (value === '{{ enum('Gaapse\\Entity\\Enum\\Action').UPDATEUSER.value }}'
+            || value === '{{ enum('Gaapse\\Entity\\Enum\\Action').UPDATEUSERAPI.value }}'
+            || value === '{{ enum('Gaapse\\Entity\\Enum\\Action').UPDATEMASSIVEUSER.value }}'
+            || value === '{{ enum('Gaapse\\Entity\\Enum\\Action').UPDATEPASSWORD.value }}'
+            || value === '{{ enum('Gaapse\\Entity\\Enum\\Action').UPDATEPASSWORDAPI.value }}'
+            || value === '{{ enum('Gaapse\\Entity\\Enum\\Action').RESETPASSWORD.value }}'
+            || value === '{{ enum('Gaapse\\Entity\\Enum\\Action').EDITORGANIZATIONSIREN.value }}'
+            || value === '{{ enum('Gaapse\\Entity\\Enum\\Action').EDITORGANIZATIONSIRET.value }}') {
+            action += 'info';
+        } else if (value === '{{ enum('Gaapse\\Entity\\Enum\\Action').DELETEUSER.value }}'
+            || value === '{{ enum('Gaapse\\Entity\\Enum\\Action').DELETEMASSIVEUSER.value }}'
+            || value === '{{ enum('Gaapse\\Entity\\Enum\\Action').DEACTIVATEUSER.value }}'
+            || value === '{{ enum('Gaapse\\Entity\\Enum\\Action').DEACTIVATEMASSIVEUSER.value }}'
+            || value === '{{ enum('Gaapse\\Entity\\Enum\\Action').DELETEORGANIZATION.value }}') {
+            action += 'danger';
+        }
+        action += '" data-tip="tip-history-' + index + '">' + value + '</span><div id="tip-history-' + index + '" class="tip-content bg-danger hidden">' + row.message + '</div>';
+
+        return [action].join('');
+    }
+
+    function executorFormatter(value, row, index) {
+        return [value.login + ' (' + value.organizationName + ')'].join('');
+    }
+
+    function concernedFormatter(value, row, index) {
+        var concerned = '';
+        if (value !== null) {
+            concerned += value.login + '&nbsp;';
+        }
+        concerned += '<b>@</b> ' + row.concernedOrganizationName
+        return [concerned].join('');
+    }
+
+</script>
+
+{% endblock %}

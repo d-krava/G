@@ -1,0 +1,59 @@
+<dialog aria-labelledby="fr-modal-deactivateUserModal-title" id="deactivateUserModal" class="fr-modal" role="dialog">
+    <div class="fr-container fr-container--fluid fr-container-md">
+        <div class="fr-grid-row fr-grid-row--center">
+            <div class="fr-col-12 fr-col-md-8">
+                <div class="fr-modal__body">
+                    <div class="fr-modal__header">
+                        <button class="fr-btn--close fr-btn" aria-controls="deactivateUserModal">Fermer</button>
+                    </div>
+                    <form id="userDeactivateForm" method="post" action="{{ domain }}/action/user/deactivate" class="needs-validation" novalidate>
+                        <input type="hidden" name="current-url" value="{{ currentUrl }}" />
+                        <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}" />
+                        <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}" />
+                        <input type="hidden" name="organization-name" value="{{ organizationName }}" />
+                        <input type="hidden" name="user-login" value="" />
+                        <div class="fr-modal__content">
+                            <h1 id="fr-modal-deactivateUserModal-title" class="fr-modal__title">
+                                <em class="fas fa-power-off mr-2"></em>
+                                D&eacute;sactivation d'un membre
+                            </h1>
+                            <div role="alert" class="fr-alert fr-alert--error">
+                                <p class="fr-alert__title">Vous &ecirc;tes sur le point de d&eacute;sactiver l'utilisateur <span id="user-label-deactivate" class="font-italic"></span>.</p>
+                                {# @todo : changer la référence à girondenumerique avec al personnalisation #}
+                                <p>Le membre en question <strong>ne pourra plus s'authentifier sur les outils Gironde numérique</strong> (hors outils utilisant des comptes locaux non synchronisés avec notre annuaire).</p>
+                                {% if isMailDomain %}
+                                <p><strong>Effets secondaires :</strong>
+                                    <ul>
+                                        <li>la boîte mail associée à ce membre ne sera plus utilisable en lecture ni écriture.</li>
+                                        <li>un message d'absence générique (personnalisable depuis Gemel après la désactivation) sera mis en place.</li>
+                                        <li>le contenu de la boite mail n'est pas automatiquement supprimé sur les serveurs de Gironde Numérique.</li>
+                                        <li>si le membre doit être réactivé à posteriori, la boite mail pourra l'être également.</li>
+                                    </ul>
+                                </p>
+                                {% endif %}
+                                <p class="fr-text--lg"><em>Confirmez-vous sa d&eacute;sactivation ?</em></p>
+                            </div>
+                            {% if isMailDomain %}
+                            <input type="hidden" name="disable-user-mailbox" id="disable-user-mailbox" value="on" />
+                            {% endif %}
+                            <div class="fr-checkbox-group fr-mt-3w">
+                                <input type="checkbox" id="showProgramUserDesactivate" />
+                                <label class="fr-label" for="showProgramUserDesactivate">Programmer la d&eacute;sactivation</label>
+                            </div>
+                            <div class="fr-input-group fr-col fr-col-lg-4 date-program-user-deactivate fr-mt-3w">
+                                <input class="fr-input" type="date" id="dateProgramCalendar" name="date" />
+                                <p id="date-input-error" class="fr-error-text">Veuillez s&eacute;lectionner une date pour une d&eacute;sactivation programm&eacute;e.</p>
+                            </div>
+                        </div>
+                        <div class="fr-modal__footer">
+                            <ul class="fr-btns-group fr-btns-group--right fr-btns-group--sm fr-btns-group--inline-reverse fr-btns-group--inline-lg fr-btns-group--icon-left">
+                                <li><button class="fr-btn fr-icon-checkbox-line" type="submit">D&eacute;sactiver</button></li>
+                                <li><button class="fr-btn fr-icon-close-circle-line fr-btn--secondary" aria-controls="deactivateUserModal">Annuler</button></li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</dialog>

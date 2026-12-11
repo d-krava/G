@@ -1,0 +1,30 @@
+{#
+SPDX-FileCopyrightText: 2023 Syndicat mixte Gironde Numérique
+
+SPDX-License-Identifier: Apache-2.0
+#}
+
+{% autoescape false %}
+{% set messageTypes = {
+    info: 'Information',
+    success: 'Information',
+    warning: 'Attention',
+    error: 'Erreur'} %}
+<div id="message-area" class="fr-col-12 fr-mb-4w">
+{%- for type, prefix in messageTypes -%}
+    {%- if flash[type] is defined and flash[type] is not empty -%}
+        {%- for key, msg in flash[type] -%}
+         {{- _self.message(type, prefix, key, msg) -}}
+        {%- endfor -%}
+    {%- endif -%}
+{%- endfor -%}
+</div>
+{% endautoescape %}
+{%- macro message(type, prefix, key, msg) -%}
+<div class="gn-flash-message" id="fr-alert-{{ type }}-{{ key }}">
+    <div role="alert" class="fr-alert fr-alert--{{ type }}">
+        <p class="fr-alert__title">{{ prefix }} : {{ msg|raw }}</p>
+        <button type="button" class="fr-btn--close fr-btn" title="Masquer le message">Masquer le message</button>
+    </div>
+</div>
+{%- endmacro -%}

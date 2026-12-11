@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block content %}
+    {% autoescape false %}
+
+        <div class="fr-col-12 fr-mt-3w">
+            <div class="fr-alert fr-alert--error">
+                <p class="fr-alert__title">Erreur
+                    {{ errorCode }}</p>
+                <p>{{ errorMessage }}</p>
+                <a class="fr-link fr-link--lg fr-icon-arrow-right-line fr-link--icon-left fr-mt-2w" href="{{ domain }}/">Retour &agrave; l'accueil</a>
+            </div>
+        </div>
+
+        {% if errorCode == 500 and gitlabEnabled %}
+            <div class="fr-col-12 fr-my-3w">
+                <div class="fr-alert fr-alert--info">
+                    <p class="fr-alert__title">Signaler cette erreur aux &eacute;quipes techniques</p>
+                    <p>
+                        Vous pouvez soumettre un ticket d'incident contenant automatiquement les informations techniques de cette erreur.<br/>
+                        Vous pouvez &eacute;galement ajouter des pr&eacute;cisions dans le champ ci-dessous (ce que vous faisiez, r&eacute;sultat attendu, etc...).
+                    </p>
+                    <form method="post" action="{{ domain }}/action/report/error" class="fr-mt-2w">
+                        <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}"/>
+                        <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}"/>
+                        <input type="hidden" name="error-code" value="{{ errorCode }}"/>
+                        <input type="hidden" name="error-url" value="{{ currentUrl }}"/>
+                        <div class="fr-input-group">
+                            <label class="fr-label" for="error-report-comment">
+                                Votre commentaire (facultatif)
+                            </label>
+                            <textarea class="fr-input" id="error-report-comment" name="user-comment" rows="4" placeholder="D&eacute;crivez ce que vous faisiez lorsque l'erreur est survenue."></textarea>
+                        </div>
+                        <details class="fr-mt-2w">
+                            <summary>Voir les d&eacute;tails techniques qui seront envoy&eacute;s</summary>
+                            <pre class="fr-mt-2w" style="max-height: 300px; overflow: auto; background-color: #f6f6f6; padding: 1rem; border-radius: .25rem;">
+                                {{ errorStacktrace }}
+                            </pre>
+                        </details>
+                        <textarea name="technical-details" class="d-none">
+                            <strong>Erreur
+                                {{ errorCode }}
+                                sur
+                                {{ currentUrl }}</strong><br/><br/>
+                            <strong>Exception Message :</strong><br/>
+                            {{ errorExceptionMessage }}<br/><br/>
+                            <strong>Stacktrace :</strong><br/>
+                            {{ errorStacktrace }}
+                        </textarea>
+                        <button type="submit" class="fr-btn fr-mt-3w">
+                            Envoyer
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
+
+    {% endautoescape %}
+{% endblock %}

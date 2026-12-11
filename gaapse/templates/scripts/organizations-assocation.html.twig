@@ -1,0 +1,139 @@
+<script type="text/javascript">
+
+    var editOrganizationsAssociationUrlTemplate = {{ editOrganizationsAssociationUrlTemplate|json_encode|raw }};
+    var editOrganizationsAssociationUuidPlaceholder = {{ editOrganizationsAssociationUuidPlaceholder|json_encode|raw }};
+
+    var $organizationsAssociationsTable = $('#organizations-associations-table');
+
+    var $deleteSelectedOrganizationsAssociationsButton = $('#deleteSelectedOrganizationsAssociations');
+
+    var selections = [];
+    var numberOfOrganizationsAssociations = 0;
+    var numberSelected = 0;
+
+    const eventToWatchForCheck = [
+        'check.bs.table',
+        'uncheck.bs.table',
+        'check-all.bs.table',
+        'uncheck-all.bs.table',
+        'check-some.bs.table',
+        'uncheck-some.bs.table'
+    ];
+
+    $organizationsAssociationsTable.on(eventToWatchForCheck.join(' '), function () {
+        updateSelectedNumberOrganizationsAssociations($organizationsAssociationsTable.bootstrapTable('getSelections').length);
+        $deleteSelectedOrganizationsAssociationsButton.prop('disabled', ! $organizationsAssociationsTable.bootstrapTable('getSelections').length);
+    });
+
+    $organizationsAssociationsTable.on('refresh.bs.table', (e) => {
+        updateSelectedNumberOrganizationsAssociations(0);
+        $deleteSelectedOrganizationsAssociationsButton.prop('disabled', true);
+    });
+
+    function updateSelectedNumberOrganizationsAssociations(number) {
+        numberOfOrganizationsAssociations = number;
+        numberSelected = number;
+        $('#totalOrganizationsAssociations').empty().html(numberOfOrganizationsAssociations);
+    }
+
+    function getOrganizationsAssociationsSelections() {
+        return $.map($organizationsAssociationsTable.bootstrapTable('getSelections'), function (row) {
+        return row.id;
+    })
+    }
+
+    $deleteSelectedOrganizationsAssociationsButton.click(function () {
+        deleteSelectedOrganizationsAssociations(getOrganizationsAssociationsSelections());
+    });
+
+    function deleteSelectedOrganizationsAssociations(organizationsAssociationsIds) {
+        const selectedOrganizationsAssociationDeletionModalElem = document.getElementById('selectedOrganizationsAssociationDeletionModal');
+
+        // Clean previously set user logins
+        const inputOrganizationsAssociationsIds = selectedOrganizationsAssociationDeletionModalElem.querySelectorAll('input[name="organizations-associations-ids[]"]');
+            inputOrganizationsAssociationsIds.forEach(elem => {
+            elem.remove();
+        });
+
+        // get an anchor where to put logins after
+        const organizationsAssociationsIdsInput = selectedOrganizationsAssociationDeletionModalElem.querySelector('input[name="organizations-associations-ids[]"]');
+
+        organizationsAssociationsIds.reverse().forEach(organizationsAssociationId => {
+            const inputHiddenOrganizationsAssociationIdElem = document.createElement('input');
+            inputHiddenOrganizationsAssociationIdElem.type = 'hidden';
+            inputHiddenOrganizationsAssociationIdElem.name = 'organizations-associations-ids[]';
+            inputHiddenOrganizationsAssociationIdElem.value = organizationsAssociationId;
+            organizationsAssociationsIdsInput.after(inputHiddenOrganizationsAssociationIdElem);
+        })
+
+        document.querySelector('.selectedOrganizationsAssociations').textContent = Array.from(selectedOrganizationsAssociationDeletionModalElem.querySelectorAll('input[name="organizations-associations-ids[]"]')).map(input => input.value).join('\n');
+        GN.openModal('selectedOrganizationsAssociationDeletionModal');
+    }
+
+    function ajaxRequestOrganizationsAssociations(params) {
+        $.ajax({
+            url: '/action/load/organizations-associations',
+            method: 'post',
+            data: {
+                'csrf_name': '{{ csrf.name }}',
+                'csrf_value': '{{ csrf.value }}'
+            },
+            success: function (data) {
+                $('#totalOrganizationsAssociations').empty().html(data.totalOrganizationsAssociations);
+                params.success({'rows': data.rows, 'total': data.total, 'pageSize': data.total});
+            },
+            error: function (er) {
+                params.error(er);
+            }
+        });
+    }
+
+    function loadingTemplateOrganizationsAssociations(message) {
+        return '<div class="text-center">Chargement des regroupements de collectivités en cours...<br /><div class="spinner-border mt-2" role="status"></div></div>'
+    }
+
+    function escapeHtmlOrganizationsTable(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function organizationsFormatter(value, row, index) {
+        if (Array.isArray(value) && value.length > 0) {
+            const items = value.map(function (domain) {
+                return '<li>' + escapeHtmlOrganizationsTable(domain) + '</li>';
+            }).join('');
+            return '<ul class="gn-org-domains">' + items + '</ul>';
+        }
+        return '&mdash;';
+    }
+
+    function authorizedAdministratorsFormatter(value, row, index) {
+        if (Array.isArray(value) && value.length > 0) {
+            return value.map(escapeHtmlOrganizationsTable).join('<br>');
+        }
+        return 'Aucun administrateur autorisé';
+    }
+
+    function actionOrganizationsAssociationsFormatter(value, row, index) {
+        var operate = [];
+        var editUrl = editOrganizationsAssociationUrlTemplate.replace(editOrganizationsAssociationUuidPlaceholder, row.uuid);
+        operate.push('<div class="gn-actions">');
+        operate.push('<a href="' + editUrl + '" class="fr-btn fr-btn--sm gn-actions--btn-blue fr-icon-edit-line edit-organizations-association" title="&Eacute;diter le regroupement de collectivités ' + row.name + '"><i class="fas fa-pencil-alt edit-organizations-association"></i></a>');
+        operate.push('<button type="button" class="fr-btn fr-btn--sm gn-actions--btn-red fr-icon-delete-fill delete-organizations-association" data-toggle="tooltip" data-placement="top" data-organizations-association-uuid="' + row.uuid + '" data-organizations-association-name="' + (
+        row.name || ''
+        ).replace(/"/g, '&quot;') + '" title="Supprimer le regroupement de collectivités ' + row.name + '">Supprimer le regroupement de collectivités ' + row.name + '</button>');
+        operate.push('</div>');
+        return operate.join('');
+    }
+
+    /* as window.operateEvents is global, we need to merge it with the existing events */
+    window.operateEvents = {
+        ...(window.operateEvents || {}),
+        'click .delete-organizations-association': function (e, value, row, index) {
+            var uuid = $(e.currentTarget).data('organizations-association-uuid');
+            var name = $(e.currentTarget).data('organizations-association-name');
+            $('#organizationsAssociationDeleteForm input[name="organizations-association-uuid"]').val(uuid || row.uuid);
+            $('#organizations-association-label-delete').text(name || row.name || '');
+            GN.openModal('deleteOrganizationsAssociationModal');
+        }
+    };
+</script>

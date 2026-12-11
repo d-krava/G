@@ -1,0 +1,93 @@
+<script type="text/javascript">
+    function isValidBulkLoginLine(line) {
+        var trimmed = line.trim();
+        if (!trimmed) {
+            return true;
+        }
+
+        var domainPartRegex = '[a-z0-9.-]+\\.[a-z]{2,}';
+        var wildcardRegex = new RegExp('^\\*@' + domainPartRegex + '$', 'i');
+        var emailRegex = new RegExp('^[^@\\s]+@' + domainPartRegex + '$', 'i');
+        return wildcardRegex.test(trimmed) || emailRegex.test(trimmed);
+    }
+
+    function openAddUsersToApplicationModal(applicationCode, applicationName) {
+        GN.openModal('addUserToGroupModal');
+        var form = document.getElementById('addUserToGroupForm');
+        if (!form) {
+            return;
+        }
+
+        var codeInput = form.querySelector('input[name="application-code"]');
+        if (codeInput && applicationCode) {
+            codeInput.value = applicationCode;
+        }
+
+        var nameLabel = document.getElementById('add-user-to-group-application-name');
+        if (nameLabel && applicationName) {
+            nameLabel.textContent = applicationName;
+        }
+
+        var input = form.querySelector('textarea[name="user-logins"]');
+        var error = document.getElementById('add-user-to-group-login-input-error');
+        if (input) {
+            input.value = '';
+            input.setCustomValidity('');
+            input.focus();
+        }
+        if (error) {
+            error.style.display = 'none';
+        }
+    }
+
+    (function bindBulkUserValidation() {
+        var form = document.getElementById('addUserToGroupForm');
+        if (!form) {
+            return;
+        }
+
+        var textarea = form.querySelector('textarea[name="user-logins"]');
+        var errorMessage = document.getElementById('add-user-to-group-login-input-error');
+        if (!textarea || !errorMessage) {
+            return;
+        }
+
+        var emptyMessage = 'Veuillez saisir un ou plusieurs identifiant(s) utilisateur.';
+        var invalidLineMessage = textarea.getAttribute('customValidationMessage') || 'Chaque ligne doit contenir un login email valide ou le format *@domain.tld.';
+
+        var applyValidationState = function() {
+            var lines = String(textarea.value || '').split(/\r?\n/);
+            var hasContent = lines.some(function(line) {
+                return line.trim() !== '';
+            });
+            var hasInvalid = lines.some(function(line) {
+                return !isValidBulkLoginLine(line);
+            });
+
+            if (!hasContent) {
+                textarea.setCustomValidity(emptyMessage);
+                errorMessage.textContent = emptyMessage;
+                errorMessage.style.display = 'block';
+                return;
+            }
+
+            if (hasInvalid) {
+                textarea.setCustomValidity(invalidLineMessage);
+                errorMessage.textContent = invalidLineMessage;
+                errorMessage.style.display = 'block';
+                return;
+            }
+
+            textarea.setCustomValidity('');
+            errorMessage.style.display = 'none';
+        };
+
+        form.addEventListener('submit', function() {
+            applyValidationState();
+        });
+
+        textarea.addEventListener('input', function() {
+            applyValidationState();
+        });
+    })();
+</script>

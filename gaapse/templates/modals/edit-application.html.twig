@@ -1,0 +1,49 @@
+<dialog aria-labelledby="fr-modal-editApplicationModal-title" id="editApplicationModal" class="fr-modal" role="dialog">
+    <div class="fr-container fr-container--fluid fr-container-md">
+        <div class="fr-grid-row fr-grid-row--center">
+            <div class="fr-col-12 fr-col-md-8 fr-col-lg-6">
+                <div class="fr-modal__body">
+                    <div class="fr-modal__header">
+                        <button class="fr-btn--close fr-btn" aria-controls="editApplicationModal">Fermer</button>
+                    </div>
+                    <form method="post" id="applicationEditionForm" action="{{ url_for('edit_application') }}" class="needs-validation" novalidate>
+                        <input type="hidden" name="current-url" value="{{ currentUrl }}" />
+                        <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}" />
+                        <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}" />
+                        <input type="hidden" name="application-code" value=""/>
+                        <div class="fr-modal__content">
+                            <h1 id="fr-modal-editApplicationModal-title" class="fr-modal__title">
+                                <em class="fas fa-tablet mr-2"></em>
+                                &Eacute;dition d'une nouvelle application
+                            </h1>
+                            <div class="fr-input-group">
+                                <label class="fr-label" for="edit-application-name">
+                                    Nom de l'application
+                                </label>
+                                <input class="fr-input" type="text" id="edit-application-name" name="application-name" value="" required />
+                                <p id="edit-application-name-input-error" class="fr-error-text">
+                                    Veuillez saisir le nom de l'application.
+                                </p>
+                            </div>
+                            <div class="fr-input-group">
+                                <label class="fr-label" for="edit-application-description">
+                                    Description
+                                </label>
+                                <textarea class="fr-input" id="edit-application-description" name="application-description" rows="4" required></textarea>
+                                <p id="edit-application-description-input-error" class="fr-error-text">
+                                    Veuillez saisir la description de l'application.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="fr-modal__footer">
+                            <ul class="fr-btns-group fr-btns-group--right fr-btns-group--sm fr-btns-group--inline-reverse fr-btns-group--inline-lg fr-btns-group--icon-left">
+                                <li><button class="fr-btn fr-icon-checkbox-line" type="submit">Enregistrer</button></li>
+                                <li><button class="fr-btn fr-icon-close-circle-line fr-btn--secondary" aria-controls="editApplicationModal">Annuler</button></li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</dialog>

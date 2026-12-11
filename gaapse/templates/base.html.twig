@@ -1,0 +1,370 @@
+{%- if ldap_connect is defined %}
+    <p>Error ! Your server does not support LDAP
+    </p>
+{% endif -%}
+{%- autoescape false -%}
+<!doctype html>
+    <html lang="fr">
+        <head>
+            <meta charset="utf-8">
+            <title>{{ personalization.service_name }}
+                -
+                {{ title }}</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <meta name="description" content="{{ personalization.service_name }} - {{ personalization.service_description }}">
+            <meta name="author" content="Gironde Numérique">
+            <link type="image/png" rel="icon" sizes="96x96" href="{{ domain }}/resources/img/girnum.ico"/>
+            <script type="application/json" data-selector="gn-settings-json">{{ gnSettings|default([])|json_encode() }}</script>
+            <script>
+                (global => {
+                    var settingsElement = document.querySelector ('head > script[type="application/json"][data-selector="gn-settings-json"], body > script[type="application/json"][data-selector="gn-settings-json"]');
+                    global.gnSettings = {};
+
+                    if (settingsElement !== null) {
+                        global.gnSettings = JSON.parse (settingsElement.textContent);
+                    }
+                })(window);
+            </script>
+
+            {% if oidc_connexion_enabled and not errorCode -%}
+                <script>
+                    (checkSSOConnexionIframe = (settings) => {
+                        const ssoIframeType = settings.isUserLogged ? 'refresh-sso' : 'check-sso';
+                        const checkSSOIframe = Object.assign (document.createElement ('iframe'), {
+                            id: 'checkSSOConnectionIframe',
+                            width: 0,
+                            height: 0,
+                            frameborder: 0,
+                            style: "width: 0; height: 0; border: 0; border: none; position: absolute; visibility: hidden;",
+                            src: '/action/' + ssoIframeType
+                        });
+                        document.head.appendChild(checkSSOIframe);
+                    })(window.gnSettings);
+                </script>
+            {%- endif %}
+
+            <link rel="stylesheet" href="/assets/bootstrap/css/bootstrap.min.css"/>
+            <link rel="stylesheet" href="/assets/bootstrap-table/dist/bootstrap-table.min.css"/>
+            <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css"/>
+            <link rel="stylesheet" href="/assets/dsfr/dist/dsfr.min.css"/>
+            <link rel="stylesheet" href="/assets/dsfr/dist/utility/utility.min.css"/>
+
+            <link rel="stylesheet" href="/resources/css/style.css{{ assets_cache_busting }}"/>
+            <link rel="stylesheet" href="/resources/css/table-style.css{{ assets_cache_busting }}"/>
+            <link rel="stylesheet" href="/resources/css/header.css{{ assets_cache_busting }}"/>
+            <link rel="stylesheet" href="/resources/css/footer.css{{ assets_cache_busting }}"/>
+
+{# @todo: use minified version when in production instead of non-minified
+            <link rel="stylesheet" href="/resources/css/style.min.css{{ assets_cache_busting }}" />
+            <link rel="stylesheet" href="/resources/css/table-style.min.css{{ assets_cache_busting }}" />
+            <link rel="stylesheet" href="/resources/css/header.min.css{{ assets_cache_busting }}" />
+            <link rel="stylesheet" href="/resources/css/footer.min.css{{ assets_cache_busting }}" />
+#}
+            {% block style %}{% endblock %}
+        </head>
+
+        <body class="gaapse">
+            {% if personalization.service_header_background_in_color is same as(false) %}
+                <header role="banner" class="header-white fr-header">
+                {% else %}
+                    <header role="banner" class="header-{% if user %}white{% else %}color{% endif %} fr-header">
+                    {% endif %}
+                    <div class="fr-header__body">
+                        <div class="fr-container">
+                            <div class="fr-header__body-row">
+                                <div class="fr-header__brand">
+                                    <div class="fr-header__brand-top">
+                                        <div class="fr-header__logo">
+                                            <a href="{{ personalization.entity_url }}">
+                                                <p class="gn-logo"></p>
+                                            </a>
+                                        </div>
+                                        <div class="fr-header__navbar">
+                                            <button class="fr-btn--menu fr-btn" data-fr-opened="false" aria-controls="modal-main-menu" aria-haspopup="menu" title="Menu" id="fr-btn-menu-mobile">
+                                                Menu
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="fr-header__service">
+                                        <p class="fr-header__service-title">{{ personalization.service_name }}</p>
+                                        <p class="fr-header__service-tagline">Gérez votre compte d'accès à la plateforme de services.</p>
+                                    </div>
+                                </div>
+                                <div class="fr-header__tools">
+                                    <div class="fr-header__tools-links">
+                                        <ul class="fr-btns-group">
+                                            {% if help_enabled %}
+                                            <li>
+                                                <a class="fr-btn fr-icon-question-fill" target="_blank" rel="noopener" href="{{ url_for('help') }}">Centre d'aide</a>
+                                            </li>
+                                            {% endif %}
+                                            {% if user %}
+                                                <li>
+                                                    <span class="fr-btn">{{ user.firstname }}
+                                                        {{ user.lastname }}<br/>{{ user.login }}@{{ user.organizationName }}</span>
+                                                </li>
+                                                <li>
+                                                    <a class="fr-btn fr-icon-logout-box-r-line" href="{{ domain }}/action/logout">D&eacute;connexion</a>
+                                                </li>
+                                            {% elseif title != 'Connexion' %}
+                                                <li>
+                                                    <a class="fr-btn fr-icon-lock-line" href="{{ domain }}/connexion">Se connecter</a>
+                                                </li>
+                                            {% endif %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Navigation principale -->
+                    <div class="fr-header__menu fr-modal" id="modal-main-menu" aria-labelledby="fr-btn-menu-mobile">
+                        <div class="fr-container">
+                            <button class="fr-btn--close fr-btn" aria-controls="modal-main-menu">Fermer</button>
+                            <div class="fr-header__menu-links"></div>
+                            <nav class="fr-nav" id="navigation-main-menu" role="navigation" aria-label="Menu principal">
+                                <ul class="fr-nav__list">
+                                    {% if user %}
+                                        <li class="fr-nav__item">
+                                            <a class="fr-nav__link" href="{{ domain }}" target="_self">Accueil</a>
+                                        </li>
+                                        {% if user.rank.value is same as(enum('Gaapse\\Entity\\Enum\\Rank').ADMINGN.value) %}
+                                            <li class="fr-nav__item">
+                                                <a class="fr-nav__link" href="{{ domain }}/api" target="_self">Documentation API</a>
+                                            </li>
+                                            <li class="fr-nav__item">
+                                                <a class="fr-nav__link" href="{{ domain }}/configuration" data-nav-match="/utilisateurs/application" target="_self">Administration</a>
+                                            </li>
+                                            <li class="fr-nav__item">
+                                                <a class="fr-nav__link" href="{{ domain }}/administration/{{ user.organizationName }}" data-nav-match="/administrateur/{{ user.organizationName }}" target="_self">Mon domaine</a>
+                                            </li>
+                                            <li class="fr-nav__item">
+                                                <a class="fr-nav__link" href="{{ domain }}/administration" data-nav-match="/administrateur" target="_self">Gestion des domaines</a>
+                                            </li>
+                                        {% endif %}
+                                        {% if user.rank.value is same as(enum('Gaapse\\Entity\\Enum\\Rank').ADMIN.value) %}
+                                            <li class="fr-nav__item">
+                                                <a class="fr-nav__link" href="{{ domain }}/administration/{{ user.organizationName }}" data-nav-match="/administrateur/{{ user.organizationName }}" target="_self">Mon domaine</a>
+                                            </li>
+                                            {% if administratedDomains|length > 0 %}
+                                                <li class="fr-nav__item">
+                                                    <button class="fr-nav__btn" aria-expanded="false" aria-controls="menu-administered-domains">Administration de mes domaines</button>
+                                                    <div class="fr-collapse fr-menu" id="menu-administered-domains">
+                                                        <ul class="fr-menu__list">
+                                                            <li>
+                                                                <a class="fr-nav__link" href="{{ url_for('delegated_domains') }}" data-nav-match="/administrateur" target="_self">Liste de mes domaines</a>
+                                                            </li>
+                                                            {% for administratedDomain in administratedDomains %}
+                                                                <li>
+                                                                    <a class="fr-nav__link" href="{{ domain }}/administration/{{ administratedDomain }}" data-nav-match="/administrateur/{{ administratedDomain }}" target="_self">{{ administratedDomain }}</a>
+                                                                </li>
+                                                            {% endfor %}
+                                                        </ul>
+                                                    </div>
+                                                </li>
+                                            {% endif %}
+                                        {% endif %}
+                                        <li class="fr-nav__item">
+                                            <a class="fr-nav__link" href="{{ domain }}/compte" target="_self">Mon compte</a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </header>
+
+                <main role="main">
+                    <div class="fr-container">
+                        <div class="fr-grid-row">
+                            <div class="fr-col-12">
+                                {% if breadcrumb|length > 0 %}
+                                    <nav role="navigation" class="fr-breadcrumb" aria-label="Vous &ecirc;tes ici :">
+                                        <button class="fr-breadcrumb__button" aria-expanded="false" aria-controls="breadcrumb">Voir le fil d’Ariane</button>
+                                        <div class="fr-collapse" id="breadcrumb">
+                                            <ol class="fr-breadcrumb__list">
+                                                <li>
+                                                    <a href="{{ domain }}" class="fr-breadcrumb__link">Accueil</a>
+                                                </li>
+                                                {% for url, path in breadcrumb %}
+                                                    <li>
+                                                        <a class="fr-breadcrumb__link" {% if url == '#' %} aria-current="page" {% else %} href="{{ url }}" {% endif %}>{{ path }}</a>
+                                                    </li>
+                                                {% endfor %}
+                                            </ol>
+                                        </div>
+                                    </nav>
+                                {% endif %}
+                            </div>
+
+                            {% block menu %}{% endblock %}
+
+                            {{ include('message.html.twig') }}
+
+                            {% block content %}{% endblock %}
+
+                        </div>
+                    </div>
+                </main>
+
+                <footer class="fr-pt-4v fr-pt-md-5v fr-pb-5v ">
+                    <div class="fr-container">
+                        <div class="fr-grid-row">
+                            {% if personalization.service_footer_gn is same as(true) %}
+                                <div class="fr-col-md-9">
+                                    <div class="d-block d-md-flex align-items-center">
+                                        <div class="d-flex">
+                                            <div class="fr-mb-2v fr-mb-md-0 fr-mr-5v fr-ml-md-5v picto-app d-flex justify-content-center align-items-center order-md-2"></div>
+                                            <img src="{{ domain }}/resources/img/favicon.svg" alt="Gironde Num&eacute;rique"/>
+                                        </div>
+                                        <div class="brand fr-mt-md-0 fr-mt-2v">
+                                            <h2 class="d-md-inline">GAAPSE</h2>
+                                            -
+                                            <p class="fr-m-0 d-md-inline">La plateforme de Gestion d'Authentification des Adhérents à la Plateforme de Services.<br/>Un service du syndicat mixte
+                                                <a target="_blank" href="https://girondenumerique.fr/" class="">
+                                                    <u>Gironde Num&eacute;rique</u>
+                                                </a>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="fr-col-md-3">
+                                    {% if not user %}
+                                        <div class="text-md-right fr-mt-4v fr-mt-md-0">
+                                            <a class="connexion" href="/connexion">Se connecter</a>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="fr-col-12">
+                                    <nav class="d-md-flex flex-wrap">
+                                        <ul class="d-none d-md-flex">
+                                            <li>
+                                                <a href="https://podoc.girondenumerique.fr">PODOC</a>
+                                            </li>
+                                            <li>
+                                                <a href="https://visa.girondenumerique.fr">Visa</a>
+                                            </li>
+                                            <li>
+                                                <a href="https://signclic.girondenumerique.fr/">SignClic</a>
+                                            </li>
+                                            <li>
+                                                <a href="https://data.girondenumerique.fr">Donn&eacute;es citoyennes</a>
+                                            </li>
+                                            <li>
+                                                <a href="https://api-opendata.girondenumerique.fr">Open Data</a>
+                                            </li>
+                                            <li>
+                                                <a href="https://gaapse.girondenumerique.fr">GAAPSE</a>
+                                            </li>
+                                            <li>
+                                                <a href="https://gemel.girondenumerique.fr">Gemel</a>
+                                            </li>
+                                            <li>
+                                                <a href="https://conferences.girondenumerique.fr">Visio</a>
+                                            </li>
+                                        </ul>
+                                        <ul class="d-none d-md-flex">
+                                            <li>
+                                                <a href="https://reporting.girondenumerique.fr/">Reporting</a>
+                                            </li>
+                                            <li>
+                                                <a href="http://bornes.girondenumerique.fr">Borne Visio</a>
+                                            </li>
+                                            <li>
+                                                <a href="https://miniblog.girondenumerique.fr">Blog</a>
+                                            </li>
+                                            <li>
+                                                <a href="https://mail-secours.girondenumerique.fr">Mail Secours</a>
+                                            </li>
+                                            <li>
+                                                <a href="http://services-publics-33.girondenumerique.fr">Services Publics 33</a>
+                                            </li>
+                                            <li>
+                                                <a href="https://comclic.girondenumerique.fr/">ComClic</a>
+                                            </li>
+                                            <li>
+                                                <a href="https://gn33.fr">R&eacute;ducteur URL</a>
+                                            </li>
+                                            <li>
+                                                <a href="http://index.girondenumerique.com">Bureau de l'Agent</a>
+                                            </li>
+                                        </ul>
+                                    </nav>
+                                </div>
+                            {% endif %}
+                            <div class="fr-col-12">
+                                <div class="mentions fr-mt-3v d-flex flex-wrap">
+                                    <div class="fr-mb-lg-0 fr-mb-3v">
+                                        <span class="mention">Cette application est d&eacute;velopp&eacute;e par Gironde Num&eacute;rique</span>
+                                    </div>
+                                    <div class="d-flex flex-wrap">
+                                        <div class="d-flex">
+                                            <a class="mention" href="/mentions-legales">Mentions l&eacute;gales</a>
+                                            <a class="mention" href="/mentions-legales#donnees-personnelles">Donn&eacute;es personnelles</a>
+                                        </div>
+                                        <div class="d-flex">
+                                            <a class="mention" href="/mentions-legales#cookies">Gestion des cookies</a>
+                                            {% if help_enabled %}<a class="mention" href="{{ url_for('help') }}">Aide</a>{% endif %}
+                                            <a class="mention" href="{{ url_for('changelog') }}">Journal des modifications</a>
+                                        </div>
+                                        {% if user and user.rank.value is same as(enum('Gaapse\\Entity\\Enum\\Rank').ADMINGN.value) %}
+                                        <div class="flex-end ml-auto">
+                                            <a class="mention" href="{{ url_for('admin_diagnostics') }}">Diagnostics</a>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    {% if GaapseVersion is defined %}
+                                        <div class="flex-end ml-auto">
+                                            <strong>Version
+                                                {{ GaapseVersion }}</strong>
+                                        </div>
+                                    {% endif %}
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </footer>
+                {{ include('modals/action-in-execution.html.twig') }}
+                <noscript>
+                    <style type="text/css">
+                        main{display:none}
+
+                        noscript{order:-1;height:100%}
+                    </style>
+                    <div class="fr-container">
+                        <div class="fr-grid-row fr-grid-row--center fr-grid-row--middle" style="height:100%">
+                            <div class="fr-col-12 fr-col-md-10 fr-col-lg-8">
+                                <div role="alert" class="fr-alert fr-alert--warning fr-mt-4w">
+                                    <p class="fr-alert__title">Veuillez activer JavaScript dans les pr&eacute;f&eacute;rences de votre
+                                                                                                                                                                                                                                                                            navigateur pour acc&egrave;der &agrave; cette page.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </noscript>
+                <script>
+                    // Options disponibles à l'initialisation du DSFR
+                    window.dsfr = {
+                        verbose: false,
+                        production: gnSettings.env.production,
+                        mode: 'runtime'
+                    };
+                </script>
+                <script type="module" src="/assets/dsfr/dist/dsfr.module.min.js"></script>
+                <script nomodule src="/assets/dsfr/dist/dsfr.nomodule.min.js"></script>
+                <script src="/assets/jquery/jquery.min.js"></script>
+                <script src="/assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+                {% if gnSettings.env.development %}
+                <script src="/resources/javascript/girnum.js{{ assets_cache_busting }}"></script>
+                <script src="/resources/javascript/main.js{{ assets_cache_busting }}"></script>
+                {% else %}
+                <script src="/resources/javascript/girnum.min.js{{ assets_cache_busting }}"></script>
+                <script src="/resources/javascript/main.min.js{{ assets_cache_busting }}"></script>
+                {% endif %}
+
+                {% block script %}{% endblock %}
+        </body>
+    </html>
+{% endautoescape %}

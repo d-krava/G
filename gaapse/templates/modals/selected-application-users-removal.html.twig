@@ -1,0 +1,40 @@
+<dialog aria-labelledby="fr-modal-selectedApplicationUsersRemovalModal-title" id="selectedApplicationUsersRemovalModal" class="fr-modal" role="dialog">
+    <div class="fr-container fr-container--fluid fr-container-md">
+        <div class="fr-grid-row fr-grid-row--center">
+            <div class="fr-col-12 fr-col-md-8">
+                <div class="fr-modal__body">
+                    <div class="fr-modal__header">
+                        <button class="fr-btn--close fr-btn" aria-controls="selectedApplicationUsersRemovalModal">Fermer</button>
+                    </div>
+                    <form id="selectedApplicationUsersRemovalForm" method="post" action="{{ url_for('remove_application_selected_users') }}" class="needs-validation" novalidate>
+                        <input type="hidden" name="current-url" value="{{ currentUrl }}" />
+                        <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}" />
+                        <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}" />
+                        <input type="hidden" name="application-code" value="{{ application.code }}" />
+                        <div class="fr-modal__content">
+                            <h1 id="fr-modal-selectedApplicationUsersRemovalModal-title" class="fr-modal__title">
+                                <em class="fas fa-users-slash mr-2"></em>
+                                Retrait des utilisateurs s&eacute;lectionn&eacute;s de l'application {{ application.name }}
+                            </h1>
+                            <div class="fr-ml-0 fr-mb-2w">
+                                <p><strong>Les utilisateurs suivants vont &ecirc;tre retir&eacute;s :</strong></p>
+                                <ul class="selectedLogins selectedLoginsGrid"></ul>
+                            </div>
+                            <div class="fr-input-group fr-mt-2w">
+                                <label class="fr-label" for="application-users-removal-confirmation">Confirmez cette action en saisissant&nbsp;<em>"oui"</em></label>
+                                <input class="fr-input fr-col-3" type="text" id="application-users-removal-confirmation" name="action-confirmation" required />
+                                <p class="fr-error-text">Veuillez saisir la confirmation.</p>
+                            </div>
+                        </div>
+                        <div class="fr-modal__footer">
+                            <ul class="fr-btns-group fr-btns-group--right fr-btns-group--sm fr-btns-group--inline-reverse fr-btns-group--inline-lg fr-btns-group--icon-left">
+                                <li><button class="fr-btn fr-icon-checkbox-line" type="submit">Retirer</button></li>
+                                <li><button class="fr-btn fr-icon-close-circle-line fr-btn--secondary" aria-controls="selectedApplicationUsersRemovalModal">Annuler</button></li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</dialog>

@@ -1,0 +1,691 @@
+{% extends 'base.html.twig' %}
+
+{% block content %}
+{% autoescape false %}
+<div class="fr-col-12">
+    <ul class="fr-tags-group">
+       {% if user.rank in [enum(rankEnumFQCN).ADMINGN, enum(rankEnumFQCN).ADMIN] %}
+            <li style="line-height: 1;">
+                <a class="fr-btn fr-btn--sm fr-btn--secondary fr-ml-1v fr-mr-2w" href="{{ domain }}/administrateur/{{ organizationName }}/historique">
+                    <em class="fas fa-history mr-1"></em>Historique des modifications
+                </a>
+            </li>
+        {% endif %}
+        {% if isMailDomain %}
+            <li style="line-height: 1;">
+                <a class="fr-badge fr-badge--info gn-actions--btn-blue fr-badge--no-icon fr-my-0 fr-mr-3v fr-py-1v" title="Administrer le domaine mail {{ organizationName|upper }} sur GEMEL" href="{{ gemelAdminUrl }}" target="_blank"><span class="fr-icon--sm fr-mr-1w fr-icon-mail-fill" aria-hidden="true"></span>domaine mail</a>
+            </li>
+        {% endif %}
+        <li style="line-height: 1;">
+            <span class="fr-tag">Nombre de membre(s) <span id="totalUsers" class="badge badge-light ml-3">
+                {{ organization.numberOfUsers }}
+                </span>
+            </span>
+        </li>
+        <li style="line-height: 1;">
+            <span class="fr-tag">Nombre de membre(s) désactivé(s) <span id="totalDeactivatedUsers" class="badge badge-light ml-3">
+                    {{ organization.numberOfDeactivatedUsers }}
+                </span>
+            </span>
+        </li>
+        <li style="line-height: 1;">
+            <span class="fr-tag fr-hidden"><span id="numberSelected" class="badge badge-info badge-light fr-mr-3v">
+                <span class="spinner-border" role="status">
+                    <span class="sr-only">Chargement...</span>
+                </span>
+            </span> <span id="numberSelectedLabel">Utilisateur s&eacute;lectionn&eacute;(s)</span>
+            </span>
+        </li>
+    </ul>
+    <div id="toolbar">
+        <ul class="fr-btns-group fr-btns-group--sm fr-btns-group--inline">
+            <li>
+                <button class="fr-btn create-user">
+                    <em class="fas fa-plus mr-1"></em>Ajouter un membre
+                </button>
+            </li>
+            <li>
+                <button class="fr-btn users-massive-creation">
+                    <em class="fas fa-plus-square mr-1"></em>Ajouter en masse
+                </button>
+            </li>
+            {% if globalAdministrator and user.rank is same as(enum(rankEnumFQCN).ADMINGN) %}
+            <li>
+                <button class="fr-btn users-massive-update">
+                    <em class="fas fa-edit mr-1"></em>Modifier en masse
+                </button>
+            </li>
+            {% endif %}
+            <li>
+                <button id="deactivateSelectedUsers" class="fr-btn gn-btn--yellow" disabled>
+                    <em class="fas fa-power-off fr-mr-1w"></em>D&eacute;sactiver la s&eacute;lection
+                </button>
+            </li>
+            <li>
+                <button id="deleteSelectedUsers" class="fr-btn gn-btn--red" disabled>
+                    <em class="fas fa-trash-alt fr-mr-1w"></em>Supprimer la s&eacute;lection
+                </button>
+            </li>
+        </ul>
+        <ul class="fr-btns-group fr-btns-group--sm fr-btns-group--inline fr-btns-group--icon-left">
+
+        </ul>
+    </div>
+    <table
+        id="user-table" class="gn-table--with-col-actions"
+        data-toggle="table"
+        data-toolbar="#toolbar"
+        data-sort-name="lastname"
+        data-sort-order="asc"
+        data-show-export="true"
+        data-export-data-type="all"
+        data-export-types="['csv']"
+        data-show-columns="true"
+        data-total-not-filtered-field="totalNotFiltered"
+        data-loading-template="loadingTemplate"
+        data-ajax="ajaxRequestListUsers"
+        data-cookie="true"
+        data-cookie-id-table="{{ organizationName }}-user-table"
+        >
+        <thead>
+            <tr>
+                <th data-field="selection" data-checkbox="true" data-align="center" data-width="2" data-width-unit="%"></th>
+                <th data-field="login" data-formatter="loginFormatter" data-sortable="true" data-search-formatter="false" data-width="25" data-width-unit="%">Identifiant</th>
+                <th data-field="lastname" data-sortable="true" data-width="14" data-width-unit="%">Nom</th>
+                <th data-field="firstname" data-sortable="true" data-width="11" data-width-unit="%">Pr&eacute;nom</th>
+                <th data-field="email" data-sortable="true" data-searchable="false" data-width="20" data-width-unit="%">Email de notification (eGroupware, cong&eacute;s)</th>
+                <th data-field="lastConnection" data-sortable="true" data-searchable="false" data-formatter="connectionFormatter" data-width="12" data-width-unit="%">Derni&egrave;re connexion</th>
+                <th data-field="accountType" data-sortable="true" data-width="4" data-width-unit="%">Type de compte</th>
+                <th data-field="rank" data-sortable="true" data-formatter="adminFormatter" data-width="4" data-width-unit="%">Administrateur</th>
+                <th data-field="applicationsArray" data-sortable="true" data-formatter="accessFormatter" data-width="25" data-width-unit="%">Acc&egrave;s</th>
+                <th data-formatter="operateFormatter" data-searchable="false" data-align="center" data-events="window.operateEvents" data-width="8" data-width-unit="%">Actions</th>
+            </tr>
+        </thead>
+    </table>
+    <fieldset class="inactivity-legend fr-mb-2w">
+        <legend>L&eacute;gende des statuts de connexion</legend>
+        <em class="fas fa-circle text-info fr-mr-1w" title="Aucun statut de connexion pour cet utilisateur"></em>Aucun statut de connexion enregistr&eacute; pour cet utilisateur<br />
+        <em class="fas fa-circle text-secondary fr-mr-1w" title="Utilisateur jamais connect&eacute;"></em>Utilisateur jamais connect&eacute;<br />
+        <em class="fas fa-circle text-warning fr-mr-1w" title="Utilisateur inactif depuis une courte p&eacute;riode"></em>Utilisateur inactif depuis une courte p&eacute;riode (entre {{ helper.config('inactivity.short_time') }} et {{ helper.config('inactivity.long_time') }} mois)<br />
+        <em class="fas fa-circle text-danger fr-mr-1w" title="Utilisateur inactif depuis une longue p&eacute;riode"></em>Utilisateur inactif depuis une longue p&eacute;riode (plus de {{ helper.config('inactivity.long_time') }} mois)<br />
+        <em class="fas fa-circle text-success fr-mr-1w" title="Utilisateur actif"></em>Utilisateur actif<br />
+    </fieldset>
+</div>
+
+{# Create or edit user modal #}
+{{ include('modals/edit-user.html.twig') }}
+
+{# Deactivate user modal #}
+{{ include('modals/deactivate-user.html.twig') }}
+
+{# Reactivate user modal #}
+{{ include('modals/reactivate-user.html.twig') }}
+
+{# Delete user modal #}
+{{ include('modals/delete-user.html.twig') }}
+
+{# Massive user creation modal #}
+{{ include('modals/massive-user-creation.html.twig') }}
+
+{# Massive user update modal #}
+{{ include('modals/massive-user-update.html.twig') }}
+
+{# selected Users Action modal #}
+{{ include('modals/selected-users-action.html.twig') }}
+
+{% endautoescape %}
+{% endblock %}
+
+{% block script %}
+
+{{ include('scripts/table-utils.html.twig') }}
+
+<script type="text/javascript">
+
+    //refs #30  - on this page we don't want to navigate to previously active tab on page reload
+    localStorage.removeItem('activeTab');
+    localStorage.removeItem('activeTab:' + window.location.pathname);
+
+    var $userTable = $('#user-table');
+    $(document).ready(function() {
+        $userTable.bootstrapTable('hideColumn', 'rank');
+        $userTable.bootstrapTable('hideColumn', 'applicationsArray');
+        $userTable.bootstrapTable('hideColumn', 'accountType');
+    });
+
+    /* DEBUT gestion actions de masse */
+    var $deleteSelectedUsersButton = $('#deleteSelectedUsers');
+    var $deactivateSelectedUsersButton = $('#deactivateSelectedUsers');
+
+    var selections = [];
+    var numberOfUsers = 0;
+    var numberSelected = 0;
+
+    const eventToWatchForCheck = [
+        'check.bs.table', 'uncheck.bs.table',
+        'check-all.bs.table', 'uncheck-all.bs.table',
+        'check-some.bs.table', 'uncheck-some.bs.table',
+    ];
+
+    $userTable.on(eventToWatchForCheck.join(' '), function(){
+        updateSelectedNumber($userTable.bootstrapTable('getSelections').length);
+        $deleteSelectedUsersButton.prop('disabled', !$userTable.bootstrapTable('getSelections').length);
+        $deactivateSelectedUsersButton.prop('disabled', !$userTable.bootstrapTable('getSelections').length);
+
+    });
+
+    $userTable.on('refresh.bs.table', (e) => {
+        updateSelectedNumber(0);
+        $deleteSelectedUsersButton.prop('disabled', true);
+        $deactivateSelectedUsersButton.prop('disabled', true);
+
+    });
+
+    function updateSelectedNumber(resetValue = null) {
+        if(Number.isInteger(resetValue)) {
+            numberSelected = resetValue;
+        }
+        $('#numberSelected').empty().html(numberSelected);
+        if(!numberSelected) {
+            $('#numberSelected').parent('.fr-tag').addClass('fr-hidden');
+        } else {
+            $('#numberSelected').parent('.fr-tag').removeClass('fr-hidden');
+            $('#numberSelectedLabel').empty().html('utilisateur sélectionn&eacute;');
+            if(numberSelected > 1) {
+                $('#numberSelectedLabel').empty().html('utilisateurs sélectionn&eacute;s');
+            }
+        }
+    }
+
+    function getLoginSelections() {
+        return $.map($userTable.bootstrapTable('getSelections'), function(row) {
+            return row.login;
+        })
+    }
+
+    $deleteSelectedUsersButton.click(function() {
+        doActionOndeleteSelectedUsers(getLoginSelections(), 'delete');
+    });
+
+    $deactivateSelectedUsersButton.click(function() {
+        doActionOndeleteSelectedUsers(getLoginSelections(), 'deactivate');
+    });
+
+    function doActionOndeleteSelectedUsers(logins, action) {
+        if( !['deactivate', 'delete'].includes(action)) {
+            GN.displayMessage('error','Action non autorisée.');
+            return;
+        }
+
+        let modalTitle = '<em class="fas fa-power-off fr-mr-2w"></em>Désactivation des utilisateurs sélectionnés';
+        let actionDescription = 'désactivés';
+        let actionConfirmation = 'désactivation';
+        let actionVerbeSubmit = 'Désactiver';
+        let extraActionToShow = 'extraActionDisable';
+        if (action === 'delete') {
+            modalTitle = '<em class="fas fa-users-slash fr-mr-2w"></em>Suppression des utilisateurs sélectionnés';
+            actionDescription = 'supprimés';
+            actionConfirmation = 'suppression';
+            actionVerbeSubmit = 'Supprimer';
+            extraActionToShow = 'extraActionDelete';
+        }
+
+        const selectedUsersActionModalElem = document.getElementById('selectedUsersActionModal');
+        selectedUsersActionModalElem.querySelector('form').setAttribute('action', '/action/user/selected/' + action );
+        selectedUsersActionModalElem.querySelector('.fr-modal__title').innerHTML = modalTitle;
+        selectedUsersActionModalElem.querySelector('.actionDescription').textContent = actionDescription;
+        selectedUsersActionModalElem.querySelector('.actionConfirmation').textContent = actionConfirmation;
+        selectedUsersActionModalElem.querySelector('.actionVerbeSubmit').textContent = actionVerbeSubmit;
+
+        const extraAction = selectedUsersActionModalElem.querySelectorAll('.extraAction');
+        if(extraAction.length) {
+            extraAction.forEach((xtraElem) => {
+                xtraElem.setAttribute('hidden', true);
+                if(xtraElem.classList.contains(extraActionToShow)) {
+                    xtraElem.removeAttribute('hidden');
+                }
+            });
+        }
+        // Clean previously set user logins
+        const inputLogins = selectedUsersActionModalElem.querySelectorAll('input[name="logins[]"]');
+        inputLogins.forEach(elem => {
+            elem.remove();
+        });
+
+        // get an anchor where to put logins after
+        const organizationNameInput = selectedUsersActionModalElem.querySelector('input[name="organization-name"]');
+
+        logins.reverse().forEach(login => {
+            const inputHiddenLoginElem = document.createElement('input');
+            inputHiddenLoginElem.type = 'hidden';
+            inputHiddenLoginElem.name = 'logins[]';
+            inputHiddenLoginElem.value = login;
+            organizationNameInput.after(inputHiddenLoginElem);
+        })
+
+        document.querySelector('.selectedLogins').textContent = Array.from(selectedUsersActionModalElem.querySelectorAll('input[name="logins[]"]')).map(input => input.value).join('\n');
+        GN.openModal('selectedUsersActionModal');
+    }
+    /* FIN gestion actions de masse */
+
+    function ajaxRequestListUsers(params) {
+        var organizationName = "{{ organizationName }}";
+        $.ajax({
+            url: '/action/load/users',
+            method: 'post',
+            data: {
+                'csrf_name': '{{ csrf.name }}',
+                'csrf_value': '{{ csrf.value }}',
+                'organization-name': organizationName
+            },
+            success: function(data) {
+                params.success({
+                    'rows': data.rows,
+                    'total': data.total,
+                    'pageSize': data.total
+                })
+            },
+            error: function(er) {
+                params.error(er);
+            }
+        });
+    }
+
+    function loginFormatter(value, row, index) {
+        if (!row.isDeactivated) {
+            return ['<b>' + value + '</b>&nbsp;<i>@{{ organizationName }}</i>'].join('');
+        } else {
+            return ['<b class="text-danger">' + value + '</b>&nbsp;<i>@{{ organizationName }}</i>'].join('');
+        }
+
+    }
+
+    function connectionFormatter(value, row, index) {
+        let activity = '';
+        if (row.activity === null) {
+            activity = '<em class="fas fa-circle text-info" title="Aucun statut de connexion pour cet utilisateur"></em>';
+        } else if (row.activity.status === {{ enum('Gaapse\\Entity\\Enum\\ActivityStatus').NEVER_CONNECTED.value }}) {
+            activity = '<em class="fas fa-circle text-secondary" title="Utilisateur jamais connect&eacute;"></em>';
+        } else if (row.activity.status === {{ enum('Gaapse\\Entity\\Enum\\ActivityStatus').SHORT_INACTIVITY.value }}) {
+            activity = '<em class="fas fa-circle text-warning" title="Utilisateur inactif depuis une courte p&eacute;riode"></em>';
+        } else if (row.activity.status === {{ enum('Gaapse\\Entity\\Enum\\ActivityStatus').LONG_INACTIVITY.value }}) {
+            activity = '<em class="fas fa-circle text-danger" title="Utilisateur inactif depuis une longue p&eacute;riode"></em>';
+        } else if (row.activity.status === {{ enum('Gaapse\\Entity\\Enum\\ActivityStatus').ACTIVE.value }}) {
+            activity = '<em class="fas fa-circle text-success" title="Utilisateur actif"></em>';
+        }
+
+        let formattedDate = 'N/A';
+        if (value) {
+            const localeTimeOptions = {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false // Use 24-hour format; set to `true` for 12-hour format
+            };
+            const date = new Date(value);
+            formattedDate = date.toLocaleDateString() + ' &agrave; ' + date.toLocaleTimeString(undefined, localeTimeOptions);
+        }
+
+        return [ activity + ' ' + formattedDate ].join('');
+    }
+
+    function operateFormatter(value, row, index) {
+        const formatter = [];
+        formatter.push('<div class="gn-actions">');
+        formatter.push('<button type="button" class="fr-btn fr-btn--sm gn-actions--btn-blue fr-icon-edit-line edit-user" title="&Eacute;diter l\'utilisateur ' + row.firstname + ' ' + row.lastname + '"><i class="fas fa-pencil-alt"></i></button>');
+        if (!row.isDeactivated) {
+            formatter.push('<button type="button" class="fr-btn fr-btn--sm gn-actions--btn-yellow fr-icon-gn--shut-down-line deactivate-user" title="D&eacute;sactiver l\'utilisateur ' + row.firstname + ' ' + row.lastname + '"></button>');
+        } else {
+            formatter.push('<button type="button" class="fr-btn fr-btn--sm gn-actions--btn-green fr-icon-gn--shut-down-line reactivate-user" title="R&eacute;activer l\'utilisateur ' + row.firstname + ' ' + row.lastname + '">R&eacute;activer l\'utilisateur ' + row.firstname + ' ' + row.lastname + '</button>');
+        }
+        formatter.push('<button type="button" class="fr-btn fr-btn--sm gn-actions--btn-red fr-icon-delete-fill delete-user" title="Supprimer l\'utilisateur ' + row.firstname + ' ' + row.lastname + '">Supprimer l\'utilisateur ' + row.firstname + ' ' + row.lastname + '</button>');
+        formatter.push('</div>');
+        return formatter.join('');
+    }
+
+    function accessFormatter(value, row, index) {
+        var access = [];
+        if (row.description !== '-') {
+            row.applicationsArray.forEach(function(application) {
+                access.push(application);
+            });
+            return access.join('<br />');
+        }
+        return [''].join('');
+    }
+
+    function adminFormatter(value, row, index) {
+        if (row.rank == '{{ enum('Gaapse\\Entity\\Enum\\Rank').ADMIN.value }}') {
+            return ['<div class="text-center"><em class="fas fa-check"></em></div>'].join('');
+        } else if (row.rank == '{{ enum('Gaapse\\Entity\\Enum\\Rank').ADMINGN.value }}') {
+            return ['<div class="text-center"><em class="fas fa-star"></em></div>'].join('');
+        } else {
+            return [''].join('');
+        }
+    }
+
+    function loadingTemplate() {
+        return '<div class="text-center">Chargement des utilisateurs en cours...<br /><div class="spinner-border text-primary mt-2" role="status"></div></div>'
+    }
+
+    function loadingLogHistoryTemplate() {
+        return `<div class="text-center">Chargement de l'historique des logs en cours...<br /><div class="spinner-border text-primary mt-2" role="status"></div></div>`
+    }
+
+    function loadUserLogs(row) {
+        const organizationName = "{{ organizationName }}";
+        $('#userEditionModal div#history').html(loadingLogHistoryTemplate());
+        $.ajax({
+            url: `/action/load/logs/${organizationName}/${row.id}`,
+            method: 'post',
+            dataType: 'json',
+            data: {
+                'csrf_name': '{{ csrf.name }}',
+                'csrf_value': '{{ csrf.value }}',
+                'organization-name': organizationName,
+                'uid': row.id,
+            },
+            success: function(data) {
+                let logs = data || [];
+                if (logs.length > 0) {
+                    let history = '<ul>';
+                    logs.forEach(function(log) {
+                        history += '<li><span class="badge text-white mr-2 bg-';
+                        if (log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').ADDUSER.value }}'
+                            || log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').ADDUSERAPI.value }}'
+                            || log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').ADDORGANIZATION.value }}'
+                            || log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').ADDMASSIVEUSER.value }}'
+                            || log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').REACTIVATEUSER.value }}') {
+                                history += 'success';
+                        } else if (log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').UPDATEUSER.value }}'
+                            || log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').UPDATEUSERAPI.value }}'
+                            || log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').UPDATEMASSIVEUSER.value }}'
+                            || log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').UPDATEPASSWORD.value }}'
+                            || log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').UPDATEPASSWORDAPI.value }}'
+                            || log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').RESETPASSWORD.value }}'
+                            || log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').EDITORGANIZATIONSIRET.value }}'
+                            || log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').EDITORGANIZATIONSIREN.value }}') {
+                                history += 'info';
+                        } else if (log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').DELETEUSER.value }}'
+                            || log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').DELETEMASSIVEUSER.value }}'
+                            || log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').DEACTIVATEUSER.value }}'
+                            || log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').DEACTIVATEMASSIVEUSER.value }}'
+                            || log.action === '{{ enum('Gaapse\\Entity\\Enum\\Action').DELETEORGANIZATION.value }}') {
+                                history += 'danger';
+                        }
+                        history += '">' + log.action + '</span>';
+                        history += 'le ' + log.date + '<br /><em>' + log.message + '</em></li>';
+                    });
+                    $('#userEditionModal div#history').html(history + '</ul>');
+                } else {
+                    $('#userEditionModal div#history').html('Aucun historique enregistr&eacute; pour cet utilisateur.');
+                }
+            },
+            error: function(er) {
+                console.log(er);
+                $('#userEditionModal div#history').html('Erreur lors du chargement de l\'historique de cet utilisateur.');
+            }
+        });
+    }
+
+    function loadSignatureData(row) {
+        const organizationName = "{{ organizationName }}";
+        $.ajax({
+            url: '/action/load/signature-info',
+            method: 'post',
+            data: {
+                'csrf_name': '{{ csrf.name }}',
+                'csrf_value': '{{ csrf.value }}',
+                'organization-name': organizationName,
+                'login': row.login
+            },
+            success: function(data) {
+                // on nettoie l'affichage de l'image: pour ne pas duppliquer l'image si on ouvre plusieur fois la popin
+                document.querySelector('.signature-upload-type').textContent = 'Ajouter';
+                document.querySelectorAll('.image-signature-show').forEach(item => {
+                    item.remove();
+                })
+
+                if(data.imageSignature) {
+                    document.querySelector('.signature-upload-type').textContent = 'Modifier';
+                    const imageSignatureGroup = document.querySelector('.image-signature-group');
+                    const template = document.querySelector("#imageSignatureTemplate");
+                    const imageSignatureHtml = document.importNode(template.content, true);
+                    imageSignatureHtml.firstElementChild.classList.add('image-signature-show');
+                    imageSignatureHtml.querySelector('img').src='data:' + data.mimetype + ';base64,' + data.imageSignature;
+                    imageSignatureGroup.appendChild(imageSignatureHtml);
+                }
+            },
+            error: function(er) {
+                console.log(er);
+            }
+        });
+    }
+
+    {% if user.rank is same as(enum(rankEnumFQCN).ADMINGN) and organizationsAssociationsForUserForm is defined and organizationsAssociationsForUserForm|length > 0 %}
+    const adminRankValueForOrganizationsAssociations = {{ enum(rankEnumFQCN).ADMIN.value|json_encode|raw }};
+    function updateOrganizationsAssociationsFieldsetVisibility() {
+        var wrapper = document.getElementById('user-organizations-associations-fieldset');
+        if (!wrapper) {
+            return;
+        }
+        var selected = $('#userForm input[name="user-level"]:checked').val();
+        var checkboxes = wrapper.querySelectorAll('.user-organizations-association-cb');
+        if (selected === adminRankValueForOrganizationsAssociations) {
+            wrapper.removeAttribute('hidden');
+        } else {
+            wrapper.setAttribute('hidden', '');
+            checkboxes.forEach(function (cb) { cb.checked = false; });
+        }
+    }
+    function loadOrganizationsAssociationsMembershipForUser(login) {
+        var wrapper = document.getElementById('user-organizations-associations-fieldset');
+        if (!wrapper) {
+            return;
+        }
+        $('#userForm input.user-organizations-association-cb').prop('checked', false);
+        if (!login) {
+            return;
+        }
+        $.ajax({
+            url: '/action/user/organizations-associations-membership',
+            method: 'post',
+            dataType: 'json',
+            data: {
+                'csrf_name': '{{ csrf.name }}',
+                'csrf_value': '{{ csrf.value }}',
+                'organization-name': '{{ organizationName }}',
+                'user-login': login
+            },
+            success: function (data) {
+                if (data && data.uuids) {
+                    data.uuids.forEach(function (uuid) {
+                        $('#userForm input.user-organizations-association-cb[value="' + uuid + '"]').prop('checked', true);
+                    });
+                }
+            }
+        });
+    }
+    $('#userForm').on('change', 'input[name="user-level"]', function () {
+        updateOrganizationsAssociationsFieldsetVisibility();
+        var el = document.getElementById('user-organizations-associations-fieldset');
+        if (!el || el.hasAttribute('hidden')) {
+            return;
+        }
+        var login = $('#userForm input[name="user-login"]').val();
+        loadOrganizationsAssociationsMembershipForUser(login);
+    });
+    {% endif %}
+
+    window.operateEvents = {
+        'click .edit-user': function (e, value, row, index) {
+            console.log(row);
+            if (row.mailboxStatus) {
+                $('#userForm .checkbox-activate-mailbox').hide();
+                $('#userForm .mailbox-already-active').show();
+            } else {
+                $('#userForm .checkbox-activate-mailbox').show();
+                $('#userForm .mailbox-already-active').hide();
+            }
+
+            $('#userEditionModal .fr-modal__title span.title').html('&Eacute;dition d\'un membre');
+            $('#userForm input[name^="user-application"]').prop('checked', false);
+            // Prefer explicit applications array from backend row payload
+            if (Array.isArray(row.applicationsArray) && row.applicationsArray.length > 0) {
+                row.applicationsArray.forEach(function (application) {
+                    $('#userForm input[name="user-application[]"][value="' + application.code + '"]').prop('checked', true);
+                });
+            }
+            $('#userForm').attr('action', '{{ domain }}/action/user/edit');
+            $('#userForm input[name="user-login"]').prop('readonly', true);
+            $('#userForm input[name="user-login"]').val(row.login);
+            $('span#login').html(row.login);
+            $('#userForm input[name="user-email"]').val(row.email);
+            $('#userForm input[name="user-firstname"]').val(row.firstname);
+            $('#userForm input[name="user-lastname"]').val(row.lastname);
+            $('#userForm input[name="user-password"]').prop('required', false);
+
+            $('#userForm select[name="user-account-type"]').val(row.accountType);
+
+            $('#userForm input[name="phone-number"]').val(row.telephoneNumber);
+
+            // Signature / pĥone
+            $('#userForm input[name="tel-mobile"]').val(row.mobilePhone);
+
+            // User application
+            $('#userForm input[name="user-description"]').val(row.description);
+
+            //On fait un appel ajax "à la demande" pour ne pas avoir à mettre l'imagedata serialisé dans le User (ça risque de faire lourd pour tous les user sinon)
+            loadSignatureData(row);
+
+            // Rank
+            $('#userForm input[value="' + row.rank + '"]').prop('checked', true);
+            {% if user.rank is same as(enum(rankEnumFQCN).ADMINGN) and organizationsAssociationsForUserForm is defined and organizationsAssociationsForUserForm|length > 0 %}
+            updateOrganizationsAssociationsFieldsetVisibility();
+            var oaFs = document.getElementById('user-organizations-associations-fieldset');
+            if (oaFs && !oaFs.hasAttribute('hidden')) {
+                loadOrganizationsAssociationsMembershipForUser(row.login);
+            }
+            {% endif %}
+            // Active history panel
+            $('#userEditionModal li#history-tab-menu').show();
+            $('#userEditionModal li#history-tab-menu button').removeClass('disabled');
+
+            // Logs history is loaded on history tab panel opening (AJAX)
+            const historyTabPanel = document.querySelector('#userEditionModal #history');
+            if (historyTabPanel) {
+                historyTabPanel.innerHTML = '';
+                historyTabPanel.addEventListener('dsfr.disclose', (e) => {
+                  loadUserLogs(row);
+                }, { once: true });
+                //option 'once' is important here, otherwise the event listener will be added multiple times and the loadUserLogs function will be triggered multiple times
+            }
+
+            GN.openModal('userEditionModal');
+        },
+        'click .delete-user': function (e, value, row, index) {
+            GN.openModal('deleteUserModal');
+            $('#deleteUserModal span#user-label-delete').html(row.firstname + ' ' + row.lastname + ' (' + row.login + ')');
+            $('#userDeleteForm input[name="user-login"]').val(row.login);
+        },
+        'click .deactivate-user': function (e, value, row, index) {
+            GN.openModal('deactivateUserModal');
+            $('#deactivateUserModal span#user-label-deactivate').html(row.firstname + ' ' + row.lastname + ' (' + row.login + ')');
+            $('#userDeactivateForm input[name="user-login"]').val(row.login);
+
+        },
+        'click .reactivate-user': function (e, value, row, index) {
+            GN.openModal('reactivateUserModal');
+            $('#reactivateUserModal span#user-label-reactivate').html(row.firstname + ' ' + row.lastname + ' (' + row.login + ')');
+            $('#userReactivateForm input[name="user-login"]').val(row.login);
+
+        }
+    }
+
+    // Add user button
+    $('button.create-user').on('click', function() {
+        $('#userEditionModal .fr-modal__title span.title').html('Ajouter un nouveau membre');
+        $('#userForm')[0].reset();
+        $('span#login').text(null); // clean previously added text
+        $('#menu #information-tab').tab('show');
+        $('#userForm input[name^="user-"]').prop('readonly', false);
+        $('#userForm').attr('action', '{{ domain }}/action/user/add');
+        $('#userForm input[name="user-password"]').prop('required', true);
+        $('#userForm input[value="{{ enum('Gaapse\\Entity\\Enum\\Rank').AGENT.value }}"]').prop('checked', true);
+        // Disable history panel
+        $('#userEditionModal li#history-tab-menu').hide();
+        $('#userEditionModal li#history-tab-menu button').addClass('disabled');
+        $('#userEditionModal div#history').empty();
+        $('#userForm .checkbox-activate-mailbox').show();
+        $('#userForm .mailbox-already-active').hide();
+
+        {% if user.rank is same as(enum(rankEnumFQCN).ADMINGN) and organizationsAssociationsForUserForm is defined and organizationsAssociationsForUserForm|length > 0 %}
+        updateOrganizationsAssociationsFieldsetVisibility();
+        {% endif %}
+
+        GN.openModal('userEditionModal');
+    });
+
+    // Add massive users button
+    $('button.users-massive-creation').on('click', function() { GN.openModal('massiveCreationModal'); });
+
+    // Update massive users button
+    $('button.users-massive-update').on('click', function() { GN.openModal('massiveUpdateModal'); });
+
+    // User email generation
+    $('input[name="user-login"]').on('keydown keyup focusout', function() {
+        var login = $('#userForm input[name="user-login"]').val();
+        var email = $.trim(login) + '@' + $('#userForm input[name="organization-name"]').val();
+        $('#userForm input[name="user-email"]').val(email.toLowerCase());
+        $('#userForm input[name="user-login"]').val(login.toLowerCase());
+        $('span#login').html(login.toLowerCase());
+    });
+
+    // User random password generation
+    $('button.generate-password').on('click', function() {
+        const configuredMinLength = Number(window?.gnSettings?.passwordPolicy?.minLength ?? 8);
+        const passwordLength = Number.isInteger(configuredMinLength) && configuredMinLength > 0 ? configuredMinLength : 8;
+        $(this).closest('form').find('input[name="user-password"]').val(generateRandomPassword(passwordLength));
+    });
+
+    // Listenner change radio event to program deactivate user
+    $('.date-program-user-deactivate').hide();
+    $('#deactivateUserModal input#showProgramUserDesactivate').change( function(){
+        if ($(this).is(':checked')) {
+            $('input#dateProgramCalendar').prop('required', true);
+            $('.date-program-user-deactivate').show();
+        } else {
+            $('input#dateProgramCalendar').val('');
+            $('input#dateProgramCalendar').prop('required', false);
+            $('.date-program-user-deactivate').hide();
+        }
+    });
+
+    function generateRandomPassword(charactersNumber) {
+        var rs = '';
+        var possible = 'AaBbCcDdEeFfGgHhiJjKkLMmNnPpQqRrSsTtUuVvWwXxYyZz0123456789';
+        var score = 0;
+        while (score < 3) {
+            rs = '';
+            score = 0;
+            for (var i = 0; i < charactersNumber; i++) {
+                rs += possible.charAt(Math.floor(Math.random() * possible.length));
+            }
+            if (rs.match(/[A-Z]+/g)) {
+                score++;
+            }
+            if (rs.match(/[a-z]+/g)) {
+                score++;
+            }
+            if (rs.match(/[0-9]+/g)) {
+                score++;
+            }
+            if (rs.match(/[@#!\?_\$\*/\\\+-]+/g)) {
+                score++;
+            }
+        }
+
+        return rs;
+    }
+</script>
+
+{% endblock %}

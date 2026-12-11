@@ -1,0 +1,196 @@
+{% extends 'base.html.twig' %}
+
+{% block content %}
+{% autoescape false %}
+
+<div class="fr-col-12">
+    <ul class="fr-tags-group">
+        <li>
+            <span class="fr-tag">
+                Nombre d'utilisateur(s)
+                <span id="totalUsers" class="badge badge-light ml-3">
+                    <div class="spinner-border" role="status">
+                        <span class="sr-only">
+                            Chargement...
+                        </span>
+                    </div>
+                </span>
+            </span>
+        </li>
+    </ul>
+</div>
+<div class="gn-main-content fr-col-12">
+    <div id="users-by-application-toolbar">
+        <ul class="fr-btns-group fr-btns-group--sm fr-btns-group--inline">
+            <li>
+                <button type="button" id="addUserToApplication" class="fr-btn">
+                    <em class="fas fa-plus fr-mr-1w"></em>
+                    Ajouter des utilisateurs
+                </button>
+            </li>
+            <li>
+                <button id="removeSelectedUsers" class="fr-btn gn-btn--yellow" disabled>
+                    <em class="fas fa-unlink fr-mr-1w"></em>
+                    Retirer la s&eacute;lection
+                </button>
+            </li>
+        </ul>
+    </div>
+    <table aria-describedby="Liste des utilisateurs de l'application"
+        id="users-by-application-table"
+        class="table-sm table-striped"
+        data-icon-size="sm"
+        data-locale="fr-FR"
+        data-toggle="table"
+        data-toolbar="#users-by-application-toolbar"
+        data-pagination="true"
+        data-search="true"
+        data-show-export="true"
+        data-export-data-type=" all"
+        data-export-types="['csv' ]"
+        data-show-columns="true"
+        data-page-size="25"
+        data-page-list="[25, 50, 100, all]"
+        data-loading-template="loadingTemplateUsers"
+        data-ajax="ajaxRequestUsersByApplication">
+        <thead>
+            <tr>
+                <th data-field="selection" data-checkbox="true" data-align="center" data-width="2" data-width-unit="%"></th>
+                <th data-field="login" data-sortable="true" data-align="left" data-width="30" data-width-unit="%">
+                    Login
+                </th>
+                <th data-field="domain" data-sortable="true" data-align="left" data-width="63" data-width-unit="%">
+                    Domaine
+                </th>
+                <th data-formatter="actionUsersByApplicationFormatter" data-searchable="false" data-events="window.operateEvents" data-align="center" data-width="5" data-width-unit="%">
+                    Action
+                </th>
+            </tr>
+        </thead>
+    </table>
+</div>
+
+{{ include('modals/add-user-to-group.html.twig') }}
+{# Single user remove from application modal #}
+{{ include('modals/remove-user-from-group.html.twig') }}
+{# Bulk users remove from application modal #}
+{{ include('modals/selected-application-users-removal.html.twig') }}
+
+{% endautoescape %}
+{% endblock %}
+
+{% block script %}
+
+{{ include('scripts/table-utils.html.twig') }}
+{{ include('scripts/add-user-to-group.html.twig') }}
+
+<script type="text/javascript">
+    var $usersByApplicationTable = $('#users-by-application-table');
+    var $removeSelectedUsersButton = $('#removeSelectedUsers');
+
+    const eventToWatchForCheck = [
+        'check.bs.table', 'uncheck.bs.table',
+        'check-all.bs.table', 'uncheck-all.bs.table',
+        'check-some.bs.table', 'uncheck-some.bs.table',
+    ];
+
+    $usersByApplicationTable.on(eventToWatchForCheck.join(' '), function() {
+        $removeSelectedUsersButton.prop('disabled', !$usersByApplicationTable.bootstrapTable('getSelections').length);
+    });
+
+    $usersByApplicationTable.on('refresh.bs.table', function() {
+        $removeSelectedUsersButton.prop('disabled', true);
+    });
+
+    function getSelectedUsersLogins() {
+        return $.map($usersByApplicationTable.bootstrapTable('getSelections'), function(row) {
+            return row.login + '@' + row.domain;
+        });
+    }
+
+    $removeSelectedUsersButton.on('click', function() {
+        var logins = getSelectedUsersLogins();
+        if (!logins.length) {
+            return;
+        }
+
+        const selectedApplicationUsersRemovalModalElem = document.getElementById('selectedApplicationUsersRemovalModal');
+        const inputLogins = selectedApplicationUsersRemovalModalElem.querySelectorAll('input[name="logins[]"]');
+        inputLogins.forEach(function(elem) {
+            elem.remove();
+        });
+
+        const applicationCodeInput = selectedApplicationUsersRemovalModalElem.querySelector('input[name="application-code"]');
+        const loginsForSubmission = [...logins].reverse();
+        loginsForSubmission.forEach(function(login) {
+            const inputHiddenLoginElem = document.createElement('input');
+            inputHiddenLoginElem.type = 'hidden';
+            inputHiddenLoginElem.name = 'logins[]';
+            inputHiddenLoginElem.value = login;
+            applicationCodeInput.after(inputHiddenLoginElem);
+        });
+
+        const selectedLoginsElem = selectedApplicationUsersRemovalModalElem.querySelector('.selectedLogins');
+        const longestLoginLength = logins.reduce(function(maxLength, login) {
+            return Math.max(maxLength, login.length);
+        }, 0);
+        const computedMinColSize = Math.max(20, longestLoginLength + 2);
+        selectedLoginsElem.style.setProperty('--min-col-size', computedMinColSize + 'ch');
+        selectedLoginsElem.replaceChildren();
+        logins.forEach(function(login) {
+            const loginElem = document.createElement('li');
+            loginElem.classList.add('selectedLoginItem', 'fr-highlight');
+            loginElem.textContent = login;
+            selectedLoginsElem.appendChild(loginElem);
+        });
+
+        GN.openModal('selectedApplicationUsersRemovalModal');
+    });
+
+    function ajaxRequestUsersByApplication(params) {
+        $.ajax({
+            url: '/action/load/application/users',
+            method: 'post',
+            data: {
+                'csrf_name': '{{ csrf.name }}',
+                'csrf_value': '{{ csrf.value }}',
+                'applicationCode': '{{ application.code }}'
+            }
+        })
+        .then(function(data) {
+            $('#totalUsers').empty().html(data.total);
+            params.success(data);
+        })
+        .catch(function(er) {
+            params.error(er);
+        });
+    }
+
+    function actionUsersByApplicationFormatter(value, row, index) {
+        var operate = [];
+        operate.push('<div class="gn-actions">');
+        operate.push('<button type="button" class="fr-btn fr-btn--sm gn-actions--btn-yellow fr-icon-logout-box-r-line remove-user" data-toggle="tooltip" data-placement="top" title="Retirer l\'utilisateur ' + row.login + '">Retirer l\'utilisateur ' + row.login + '</button>');
+        operate.push('</div>');
+        return operate.join('');
+    }
+
+    function loadingTemplateUsers(message) {
+        return '<div class="text-center">Chargement des utilisateurs de l\'application {{ application.name }} en cours...<br /><div class="spinner-border mt-2" role="status"></div></div>'
+    }
+
+    $('#addUserToApplication').on('click', function() {
+        openAddUsersToApplicationModal({{ application.code|json_encode|raw }}, {{ application.name|json_encode|raw }});
+    });
+
+    window.operateEvents = {
+        'click .remove-user': function(e, value, row, index) {
+            /* Because form elements are reset on GN.openModal, we set values after GN.openModal */
+            GN.openModal('removeUserFromGroupModal');
+            var login = row.login+'@'+row.domain;
+            $('#removeUserFromGroupModal input[name="user-login"]').val(login);
+            $('#removeUserFromGroupModal span#user-label-remove').text(login);
+        }
+    }
+</script>
+
+{% endblock %}

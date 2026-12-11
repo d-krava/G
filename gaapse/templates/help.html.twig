@@ -1,0 +1,98 @@
+{#
+SPDX-FileCopyrightText: 2026 Syndicat mixte Gironde Numérique
+
+SPDX-License-Identifier: Apache-2.0
+#}
+
+{% extends 'base.html.twig' %}
+
+{% block style %}
+    <style>
+        .help-answer img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            margin: 1rem auto;
+        }
+        .help-answer p:last-child,
+        .help-answer ul:last-child,
+        .help-answer ol:last-child {
+            margin-bottom: 0;
+        }
+
+        .help-answer table {
+            inline-size: 100%;
+            border-collapse: collapse;
+            margin-block: 1rem;
+        }
+
+        .help-answer :is(th, td) {
+            border: 1px solid var(--border-default-grey, oklch(86% 0.01 250deg));
+            padding-block: 0.5rem;
+            padding-inline: 0.75rem;
+            vertical-align: top;
+        }
+
+        .help-answer thead th {
+            background-color: var(--background-contrast-grey, oklch(96% 0.005 250deg));
+            font-weight: 700;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="fr-col-12">
+        <h1>{{ help.title }}</h1>
+    </div>
+
+    {% if not help.available or help.sections is empty %}
+        <div class="fr-col-12">
+            <div class="fr-alert fr-alert--info">
+                <p>Le centre d'aide n'est pas disponible pour le moment.</p>
+            </div>
+        </div>
+    {% else %}
+        <div class="fr-col-12 fr-col-md-3">
+            <nav class="fr-sidemenu fr-sidemenu--sticky" aria-labelledby="help-sidemenu-title">
+                <div class="fr-sidemenu__inner">
+                    <button type="button" class="fr-sidemenu__btn" hidden aria-controls="help-sidemenu-wrapper" aria-expanded="false">Dans cette rubrique</button>
+                    <div class="fr-collapse" id="help-sidemenu-wrapper">
+                        <div class="fr-sidemenu__title" id="help-sidemenu-title">Sommaire</div>
+                        <ul class="fr-sidemenu__list">
+                            {% for section in help.sections %}
+                                <li class="fr-sidemenu__item">
+                                    <a class="fr-sidemenu__link" href="#{{ section.id }}" target="_self">{{ section.title }}</a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </div>
+        <div class="fr-col-12 fr-col-md-9">
+            {% for section in help.sections %}
+                <section class="fr-mb-6w" id="{{ section.id }}">
+                    <h2 class="fr-h3">{{ section.title }}</h2>
+                    {% if section.introHtml %}
+                        <div class="help-answer fr-mb-3w">{{ section.introHtml|raw }}</div>
+                    {% endif %}
+                    <div class="fr-accordions-group">
+                        {% for item in section.items %}
+                            <section class="fr-accordion">
+                                <h3 class="fr-accordion__title">
+                                    <button type="button" class="fr-accordion__btn" aria-expanded="false" aria-controls="{{ item.id }}">{{ item.question }}</button>
+                                </h3>
+                                <div class="fr-collapse" id="{{ item.id }}">
+                                    <div class="help-answer">{{ item.answerHtml|raw }}</div>
+                                </div>
+                            </section>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endfor %}
+            {% if help.footerHtml %}
+                <div class="help-answer fr-my-4w">{{ help.footerHtml|raw }}</div>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

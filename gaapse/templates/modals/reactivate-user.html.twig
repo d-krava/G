@@ -1,0 +1,57 @@
+<dialog aria-labelledby="fr-modal-reactivateUserModal-title" id="reactivateUserModal" class="fr-modal" role="dialog">
+    <div class="fr-container fr-container--fluid fr-container-md">
+        <div class="fr-grid-row fr-grid-row--center">
+            <div class="fr-col-12 fr-col-md-8">
+                <div class="fr-modal__body">
+                    <div class="fr-modal__header">
+                        <button class="fr-btn--close fr-btn" aria-controls="reactivateUserModal">Fermer</button>
+                    </div>
+                    <form id="userReactivateForm" method="post" action="{{ domain }}/action/user/reactivate" class="needs-validation" novalidate>
+                        <input type="hidden" name="current-url" value="{{ currentUrl }}" />
+                        <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}" />
+                        <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}" />
+                        <input type="hidden" name="organization-name" value="{{ organizationName }}" />
+                        <input type="hidden" name="user-login" value="" />
+                        <div class="fr-modal__content">
+                            <h1 id="fr-modal-reactivateUserModal-title" class="fr-modal__title">
+                                <em class="fas fa-power-off mr-2"></em>
+                                R&eacute;activation d'un membre
+                            </h1>
+                            <div role="alert" class="fr-alert fr-alert--info">
+                                <p class="fr-alert__title">Vous &ecirc;tes sur le point de r&eacute;activer l'utilisateur <span id="user-label-reactivate" class="font-italic"></span>.</p>
+                                <p>Confirmez-vous sa r&eacute;activation ?</p>
+                            </div>
+                            <div class="fr-highlight fr-ml-0 fr-my-2w">
+                                {{ gnSettings.passwordPolicy.minLength }} caract&egrave;res minimum, avec au moins 3 types parmi : majuscules, minuscules et chiffres
+                            </div>
+                            <div class="fr-input-group">
+                                <label class="fr-label" for="user-password-reactivation">Mot de passe</label>
+                                <div class="fr-grid-row">
+                                    <div class="fr-col-4">
+                                        <input class="fr-input" type="text" id="user-password-reactivation" name="user-password" required />
+                                        <p id="user-password-reactivation-input-error" class="fr-error-text">Veuillez saisir un mot de passe pour cet utilisateur.</p>
+                                    </div>
+                                    <div class="fr-col-5 fr-ml-3w">
+                                        <button type="button" class="fr-btn fr-btn--secondary fr-icon-refresh-line fr-btn--icon-right generate-password">G&eacute;n&eacute;rer un mot de passe al&eacute;atoire</button>
+                                    </div>
+                                </div>
+                            </div>
+                            {% if isMailDomain %}
+                            <div class="fr-checkbox-group fr-mt-3w checkbox-activate-mailbox">
+                                <input type="checkbox" name="user-mailbox" id="userMailboxReactivation" />
+                                <label class="fr-label" for="userMailboxReactivation">R&eacute;activer la bo&icirc;te mail</label>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="fr-modal__footer">
+                            <ul class="fr-btns-group fr-btns-group--right fr-btns-group--sm fr-btns-group--inline-reverse fr-btns-group--inline-lg fr-btns-group--icon-left">
+                                <li><button class="fr-btn fr-icon-checkbox-line" type="submit">R&eacute;activer</button></li>
+                                <li><button class="fr-btn fr-icon-close-circle-line fr-btn--secondary" aria-controls="reactivateUserModal">Annuler</button></li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</dialog>

@@ -1,0 +1,35 @@
+<dialog aria-labelledby="fr-modal-deleteOrganizationsAssociationModal-title" id="deleteOrganizationsAssociationModal" class="fr-modal" role="dialog">
+    <div class="fr-container fr-container--fluid fr-container-md">
+        <div class="fr-grid-row fr-grid-row--center">
+            <div class="fr-col-12 fr-col-md-8">
+                <div class="fr-modal__body">
+                    <div class="fr-modal__header">
+                        <button class="fr-btn--close fr-btn" aria-controls="deleteOrganizationsAssociationModal">Fermer</button>
+                    </div>
+                    <form id="organizationsAssociationDeleteForm" novalidate="novalidate" method="post" action="/action/delete/organizations-association">
+                        <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}" />
+                        <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}" />
+                        <input type="hidden" name="organizations-association-uuid" value="" />
+                        <div class="fr-modal__content">
+                            <h1 id="fr-modal-deleteOrganizationsAssociationModal-title" class="fr-modal__title">
+                                <em class="fas fa-users-slash mr-2"></em>
+                                Suppression d'un regroupement de collectivit&eacute;s
+                            </h1>
+                            <div role="alert" class="fr-alert fr-alert--error">
+                                <p class="fr-alert__title">Vous &ecirc;tes sur le point de supprimer le regroupement de collectivit&eacute;s <span id="organizations-association-label-delete" class="font-italic"></span>.</p>
+                                <p>Cette suppression entra&icirc;tera le retrait des droits de gestion des administrateurs de collectivit&eacute;s associ&eacute;es.<br />
+                                Confirmez-vous cette suppression ?</p>
+                            </div>
+                        </div>
+                        <div class="fr-modal__footer">
+                            <ul class="fr-btns-group fr-btns-group--right fr-btns-group--sm fr-btns-group--inline-reverse fr-btns-group--inline-lg fr-btns-group--icon-left">
+                                <li><button class="fr-btn fr-icon-checkbox-line" type="submit">Supprimer</button></li>
+                                <li><button class="fr-btn fr-icon-close-circle-line fr-btn--secondary" aria-controls="deleteOrganizationsAssociationModal">Annuler</button></li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</dialog>

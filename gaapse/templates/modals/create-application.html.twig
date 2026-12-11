@@ -1,0 +1,48 @@
+<dialog aria-labelledby="fr-modal-createApplicationModal-title" id="createApplicationModal" class="fr-modal" role="dialog">
+    <div class="fr-container fr-container--fluid fr-container-md">
+        <div class="fr-grid-row fr-grid-row--center">
+            <div class="fr-col-12 fr-col-md-8 fr-col-lg-6">
+                <div class="fr-modal__body">
+                    <div class="fr-modal__header">
+                        <button class="fr-btn--close fr-btn" aria-controls="createApplicationModal">Fermer</button>
+                    </div>
+                    <form method="post" id="applicationCreationForm" action="{{ url_for('add_application') }}" class="needs-validation" novalidate>
+                        <input type="hidden" name="current-url" value="{{ currentUrl }}" />
+                        <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}" />
+                        <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}" />
+                        <div class="fr-modal__content">
+                            <h1 id="fr-modal-createApplicationModal-title" class="fr-modal__title">
+                                <em class="fas fa-tablet mr-2"></em>
+                                Ajout d'une nouvelle application
+                            </h1>
+                            <div class="fr-input-group">
+                                <label class="fr-label" for="application-name">
+                                    Nom de l'application
+                                </label>
+                                <input class="fr-input" type="text" id="application-name" name="application-name" required/>
+                                <p id="application-name-input-error" class="fr-error-text">
+                                    Veuillez saisir le nom de l'application.
+                                </p>
+                            </div>
+                            <div class="fr-input-group">
+                                <label class="fr-label" for="application-description">
+                                    Description
+                                </label>
+                                <textarea class="fr-input" id="application-description" name="application-description" rows="4" required></textarea>
+                                <p id="edit-application-description-input-error" class="fr-error-text">
+                                    Veuillez saisir la description de l'application.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="fr-modal__footer">
+                            <ul class="fr-btns-group fr-btns-group--right fr-btns-group--sm fr-btns-group--inline-reverse fr-btns-group--inline-lg fr-btns-group--icon-left">
+                                <li><button class="fr-btn fr-icon-checkbox-line" type="submit">Ajouter</button></li>
+                                <li><button class="fr-btn fr-icon-close-circle-line fr-btn--secondary" aria-controls="createApplicationModal">Annuler</button></li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</dialog>

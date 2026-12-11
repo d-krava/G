@@ -1,0 +1,165 @@
+.gaapse main .encart_avantages,
+main .encart_more_gaapse {
+    background-color: oklch( from var(--app-bg-header) l c h / 0.05);
+}
+
+.gaapse main .banner a.btn,
+main .encart_more_gaapse a.btn {
+    background-color: var(--app-bg-header);
+}
+
+.gaapse main .banner {
+    background-image: url(../img/bg-gaapse.jpg);
+}
+
+@media(max-width: 991px) {
+    .gaapse main .banner {
+        background-image: url(../img/bg-gaapse-mobile.jpg);
+    }
+
+    .gemel main .banner {
+        background-image: url(../img/bg-gemel-mobile.jpg)
+    }
+}
+
+.gemel main .encart_avantages,
+main .encart_more_gemel {
+    background-color: rgb(149, 210, 32, 0.05)
+}
+
+.gemel main .banner a.btn,
+main .encart_more_gemel a.btn {
+    background-color: rgb(149, 210, 32, 1)
+}
+
+main .encart_more_gemel .picto-app {
+    background-image: url(../img/picto-gemel-color.svg);
+}
+
+.gemel main .banner {
+    background-image: url(../img/bg-gemel.jpg)
+}
+
+main {
+    width: 100%;
+    overflow: hidden
+}
+
+.encart_avantages {
+    padding: 50px 0
+}
+
+.encart_avantages .avantage {
+    border-top: 1px solid #DDDDDD;
+    padding-top: 30px;
+    font-weight: 600;
+    padding-bottom: 30px;
+    padding-left: 40px;
+    background-image: url(../img/picto-star.svg);
+    background-repeat: no-repeat;
+    background-position: left center;
+}
+
+.encart_avantages .avantage:last-child {
+    border-bottom: 1px solid #DDDDDD;
+}
+
+main h2 {
+    margin-bottom: 40px
+}
+
+main .encart_more {
+    padding-bottom: 50px
+}
+
+main section {
+    margin-bottom: 50px
+}
+
+main .encart_more .picto-app {
+    width: 78px;
+    height: 78px;
+    background-size: contain;
+    margin: 50px auto 20px;
+}
+
+.text-center {
+    text-align: center
+}
+
+main .encart_more h4 {
+    text-transform: uppercase;
+    font-size: 16px;
+    margin-bottom: 0
+}
+
+main .banner {
+
+    text-align: center;
+    height: 338px;
+    display: flex;
+    align-items: center;
+    background-size: cover;
+    background-position: center;
+}
+
+main a.btn {
+    font-size: 16px;
+    color: white;
+    background-image: none;
+    border-radius: 0;
+}
+
+main .encart_more a.btn {
+    width: 100%;
+}
+
+@media(max-width: 991px) {
+
+    main .encart_more .picto-app {
+        width: 68px;
+        height: 68px;
+        margin-top: 50px;
+
+    }
+
+    main section {
+        margin-bottom: 30px;
+    }
+
+    main section:last-child {
+        margin-bottom: 0;
+    }
+
+    main h2 {
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+    .encart_avantages .avantage {
+        padding-left: 0;
+        background-image: none;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    main .encart_more {
+        margin-left: -15px;
+        width: calc(100% + 30px);
+        margin-bottom: 15px;
+        padding-bottom: 50px;
+    }
+
+    main .encart_avantages {
+        margin-left: -15px;
+        width: calc(100% + 30px);
+
+        padding: 30px 0;
+
+    }
+
+    main .banner {
+        margin-left: -15px;
+        width: calc(100% + 30px);
+    }
+}

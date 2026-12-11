@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block style %}
+{% autoescape false %}
+
+{% endautoescape %}
+{% endblock %}
+
+{% block content %}
+{% autoescape false %}
+<div class="fr-tabs fr-mb-2w">
+  <ul class="fr-tabs__list" role="tablist" aria-label="Administration">
+    <li role="presentation">
+      <button id="organizations-associations-tab" class="fr-tabs__tab" tabindex="0" role="tab" aria-selected="true" aria-controls="organizations-associations"><em class="fas fa-stream fr-mr-1w"></em>Regroupements de collectivit&eacute;s
+      </button>
+    </li>
+    <li role="presentation">
+      <button id="applications-tab" class="fr-tabs__tab" tabindex="-1" role="tab" aria-selected="false" aria-controls="applications"><em class="fas fa-stream fr-mr-1w"></em>Applications
+      </button>
+    </li>
+  </ul>
+  <div id="organizations-associations" class="fr-tabs__panel fr-tabs__panel--selected" role="tabpanel" aria-labelledby="organizations-associations-tab" tabindex="0">
+    {{ include('organizations-associations-tab.html.twig') }}
+  </div>
+  <div id="applications" class="fr-tabs__panel" role="tabpanel" aria-labelledby="applications-tab" tabindex="0">
+      {{ include('applications-tab.html.twig') }}
+  </div>
+</div>
+
+{# Single organizations association deletion modal #}
+{{ include('modals/delete-organizations-association.html.twig') }}
+{# Selected organizations associations deletion modal #}
+{{ include('modals/selected-organizations-association-deletion.html.twig') }}
+{# Create application modal #}
+{{ include('modals/create-application.html.twig') }}
+{# Edit application modal #}
+{{ include('modals/edit-application.html.twig') }}
+{# Single application deletion modal #}
+{{ include('modals/delete-application.html.twig') }}
+{# Add users to an application group #}
+{{ include('modals/add-user-to-group.html.twig') }}
+
+{% endautoescape %}
+{% endblock %}
+
+{% block script %}
+
+{{ include('scripts/table-utils.html.twig') }}
+{{ include('scripts/organizations-assocation.html.twig') }}
+{{ include('scripts/add-user-to-group.html.twig') }}
+{{ include('scripts/applications.html.twig') }}
+
+{% endblock %}

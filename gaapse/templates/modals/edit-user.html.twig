@@ -1,0 +1,260 @@
+<dialog aria-labelledby="fr-modal-userEditionModal-title" id="userEditionModal" class="fr-modal" role="dialog">
+    <div class="fr-container fr-container--fluid fr-container-md">
+        <div class="fr-grid-row fr-grid-row--center">
+            <div class="fr-col-12 fr-col-md-10">
+                <div class="fr-modal__body">
+                    <div class="fr-modal__header">
+                        <button class="fr-btn--close fr-btn" aria-controls="userEditionModal">Fermer</button>
+                    </div>
+                    <form id="userForm" method="post" action="{{ domain }}/action/user/add" enctype="multipart/form-data" class="needs-validation" data-gn-prevent-form-reset="true" novalidate>
+                        <input type="hidden" name="current-url" value="{{ currentUrl }}" />
+                        <input type="hidden" name="{{ csrf.keys.name }}" value="{{ csrf.name }}" />
+                        <input type="hidden" name="{{ csrf.keys.value }}" value="{{ csrf.value }}" />
+                        <input type="hidden" id="createUserNameOrganization" name="organization-name" value="{{ organizationName }}" />
+                        <div class="fr-modal__content">
+                            <h1 id="fr-modal-userEditionModal-title" class="fr-modal__title">
+                                <em class="fas fa-user-plus mr-2"></em>
+                                <span class="title"></span>
+                            </h1>
+                            <div class="fr-tabs">
+                                <ul class="fr-tabs__list" role="tablist" aria-label="Formulaire utilisateur">
+                                    <li role="presentation">
+                                        <button id="information-tab" class="fr-tabs__tab" tabindex="0" role="tab" aria-selected="true" aria-controls="information">Informations g&eacute;n&eacute;rales</button>
+                                    </li>
+                                    <li role="presentation">
+                                        <button id="password-tab" class="fr-tabs__tab" tabindex="-1" role="tab" aria-selected="false" aria-controls="password">Mot de passe</button>
+                                    </li>
+                                    {# <li role="presentation">
+                                        <button id="signature-tab" class="fr-tabs__tab" tabindex="-1" role="tab" aria-selected="false" aria-controls="signature">Signature</button>
+                                    </li> #}
+                                    <li role="presentation">
+                                        <button id="role-tab" class="fr-tabs__tab" tabindex="-1" role="tab" aria-selected="false" aria-controls="role">R&ocirc;le</button>
+                                    </li>
+                                    {% if helper.isGemelEnabled %}
+                                    <li role="presentation">
+                                        <button id="mailbox-tab" class="fr-tabs__tab" tabindex="-1" role="tab" aria-selected="false" aria-controls="mailbox">Bo&icirc;te mail</button>
+                                    </li>
+                                    {% endif %}
+                                    {% if user.rank is same as(enum(rankEnumFQCN).ADMINGN) %}
+                                    <li role="presentation">
+                                        <button id="access-tab" class="fr-tabs__tab" tabindex="-1" role="tab" aria-selected="false" aria-controls="access">Droits d'acc&egrave;s</button>
+                                    </li>
+                                    <li role="presentation" id="history-tab-menu">
+                                        <button id="history-tab" class="fr-tabs__tab" tabindex="-1" role="tab" aria-selected="false" aria-controls="history">Historique</button>
+                                    </li>
+                                    {% endif %}
+                                </ul>
+                                <div id="information" class="fr-tabs__panel fr-tabs__panel--selected" role="tabpanel" aria-labelledby="information-tab" tabindex="0">
+                                    <div class="fr-input-group">
+                                        <label class="fr-label" for="user-login">Identifiant</label>
+                                        <div class="fr-input-wrap fr-input-wrap--addon">
+                                            <input class="fr-input fr-col-8" type="text" id="user-login" name="user-login" pattern="[a-zA-Z0-9-\.]+" autocomplete="off" required/>
+                                            <span class="fr-btn fr-col-4">@{{ organizationName }}</span>
+                                        </div>
+                                        <p id="user-login-input-error" class="fr-error-text">Veuillez saisir votre identifiant sans caract&egrave;res sp&eacute;ciaux (tiret et point autoris&eacute;s).</p>
+                                    </div>
+                                    <div class="fr-input-group">
+                                        <label class="fr-label">Email</label>
+                                        <div>
+                                            <span id="login"></span>@{{ organizationName }}
+                                        </div>
+                                    </div>
+                                    <div class="fr-select-group">
+                                        <label class="fr-label" for="user-account-type">Type de compte</label>
+                                        <select class="fr-select" id="user-account-type" name="user-account-type" required>
+                                            <option value="" selected disabled hidden>Selectionnez une option</option>
+                                            {% for accountType in enum_cases(accountTypeEnumFQCN) %}
+                                                <option value="{{ accountType.name }}">{{ accountType.value }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <p id="user-account-type-input-error" class="fr-error-text">Veuillez s&eacute;lectionner un type de compte.</p>
+                                    </div>
+
+                                    <div class="fr-input-group">
+                                        <label class="fr-label" for="user-firstname">Pr&eacute;nom</label>
+                                        <input class="fr-input" type="text" id="user-firstname" name="user-firstname" required />
+                                        <p id="user-firstname-input-error" class="fr-error-text">Veuillez saisir le pr&eacute;nom l'utilisateur.</p>
+                                    </div>
+                                    <div class="fr-input-group">
+                                        <label class="fr-label" for="user-lastname">Nom</label>
+                                        <input class="fr-input" type="text" id="user-lastname" name="user-lastname" required />
+                                        <p id="user-lastname-input-error" class="fr-error-text">Veuillez saisir le nom l'utilisateur.</p>
+                                    </div>
+                                    <div class="fr-input-group">
+                                        <label class="fr-label" for="user-email">Email de notification
+                                            <span class="fr-hint-text">Cette adresse mail sera employ&eacute;e pour la r&eacute;ception des notifications des logiciels eGroupware et cong&eacute;s si l'adresse mail de connexion ne peut pas &ecirc;tre utilis&eacute;e.</span>
+                                        </label>
+                                        <input class="fr-input" type="email" id="user-email" name="user-email" required />
+                                        <p id="user-email-input-error" class="fr-error-text">Veuillez saisir l'email l'utilisateur.</p>
+                                    </div>
+                                    <div class="fr-highlight fr-ml-0 fr-mb-2w">
+                                        <em>Cette adresse mail sera employ&eacute;e pour la r&eacute;ception des notifications des logiciels eGroupware et cong&eacute;s si l'adresse mail de connexion ne peut pas &ecirc;tre utilis&eacute;e.</em>
+                                    </div>
+
+                                    <div class="fr-input-group">
+                                        <label class="fr-label" for="phone-number">T&eacute;l&eacute;phone fixe
+                                            <span class="fr-hint-text">au format: 0xxxxxxxxx&nbsp;(10 chiffres, sans espace).</span>
+                                        </label>
+                                        <input class="fr-input" type="tel" id="phone-number" name="phone-number"
+                                            pattern="^0(1|2|3|4|5|8|9)[0-9]{8}$"
+                                            gn-validate />
+                                        <p id="phone-number-input-error" class="fr-error-text">Veuillez saisir un num&eacute;ro de t&eacute;l&eacute;phone valide.</p>
+                                    </div>
+
+                                    <fieldset class="fr-fieldset ">
+                                        <legend class="fr-fieldset__legend fr-text--regular">Les informations ci-dessous serviront pour la signature &eacute;lectronique.</legend>
+                                        <div class="fr-fieldset__content">
+
+                                            <div class="fr-input-group">
+                                                <label class="fr-label" for="tel-mobile">T&eacute;l&eacute;phone mobile ( SMS )
+                                                    <span class="fr-hint-text">au format: 06xxxxxxxx ou 07xxxxxxxx&nbsp;(10 chiffres, sans espace).</span>
+                                                </label>
+                                                <input class="fr-input" type="tel" id="tel-mobile" name="tel-mobile"
+                                                    pattern="^0(6|7)[0-9]{8}$"
+                                                    gn-validate />
+                                                <p id="tel-mobile-input-error" class="fr-error-text">Veuillez saisir un num&eacute;ro de t&eacute;l&eacute;phone valide.</p>
+                                            </div>
+                                            <div class="fr-input-group">
+                                                <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--middle image-signature-group">
+                                                    <div class="fr-col-12 fr-col-md-6">
+                                                        <div class="fr-upload-group">
+                                                            <label class="fr-label" for="signature-upload"><span class="signature-upload-type">Ajouter</span> un fichier signature
+                                                                <span class="fr-hint-text">au format jpeg ou png, taille maximale 500ko.</span>
+                                                            </label>
+                                                            <input class="fr-upload" type="file" id="signature-upload" name="signature-upload" accept="image/png, image/jpeg" gn-validate>
+                                                        </div>
+                                                    </div>
+                                                    <template id="imageSignatureTemplate">
+                                                        <div class="fr-col-12 fr-col-md-6 text-center">
+                                                            <div class="fr-checkbox-group">
+                                                                <input type="checkbox" id="signature-delete" name="signature-delete">
+                                                                <label class="fr-label" for="signature-delete">Supprimer le fichier signature existant</label>
+                                                            </div>
+                                                            <img style="height: auto; max-width: 100%;" alt="image de la signature manuelle" />
+                                                        </div>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </fieldset>
+                                </div>
+                                <div id="password" class="fr-tabs__panel" role="tabpanel" aria-labelledby="password-tab" tabindex="0">
+                                    <div class="fr-highlight fr-ml-0 fr-mb-2w">
+                                        <p><strong><span class="fr-icon-warning-fill" aria-hidden="true"></span>
+                                                Attention, le changement du mot de passe modifiera &eacute;galement celui des applications Pastell et Parapheur si un compte avec le m&ecirc;me identifiant existe.</strong></p>
+                                    </div>
+                                    <div class="fr-highlight fr-ml-0 fr-mb-2w">
+                                        {{ gnSettings.passwordPolicy.minLength }} caract&egrave;res minimum, avec au moins 3 types parmi : majuscules, minuscules et chiffres
+                                    </div>
+                                    <div class="fr-input-group">
+                                        <label class="fr-label" for="user-password">Mot de passe</label>
+                                        <div class="fr-grid-row">
+                                            <div class="fr-col-4">
+                                                <input class="fr-input" type="text" id="user-password" name="user-password" value="" required autocomplete="off"/>
+                                                <p id="user-password-input-error" class="fr-error-text">Veuillez saisir un mot de passe pour cet utilisateur.</p>
+                                            </div>
+                                            <div class="fr-col-5 fr-ml-3w">
+                                                <button type="button" class="fr-btn fr-btn--secondary fr-icon-refresh-line fr-btn--icon-right generate-password">G&eacute;n&eacute;rer un mot de passe al&eacute;atoire</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="role" class="fr-tabs__panel" role="tabpanel" aria-labelledby="role-tab" tabindex="0">
+                                    <div class="fr-form-group">
+                                        <fieldset class="fr-fieldset" role="group">
+                                            <legend class="fr-fieldset__legend fr-text--regular" id='radio-legend'>
+                                                Rôle du membre
+                                            </legend>
+                                            <div class="fr-fieldset__content">
+                                                {% for rank in enum_cases(rankEnumFQCN) %}
+                                                    {% if rank is same as(enum(rankEnumFQCN).ADMINGN) and
+                                                    (helper.config('rank.admin_organizations') is empty or organizationName in helper.config('rank.admin_organizations')) %}
+                                                    <div class="fr-radio-group">
+                                                        <input type="radio" id="user-level-{{ rank.value|slug }}" name="user-level" value="{{ rank.value }}" required />
+                                                        <label class="fr-label" for="user-level-{{ rank.value|slug }}">{{ rank.value }}</label>
+                                                    </div>
+                                                    {% elseif rank is not same as(enum(rankEnumFQCN).ADMINGN) %}
+                                                    <div class="fr-radio-group">
+                                                        <input type="radio" id="user-level-{{ rank.value|slug }}" name="user-level" value="{{ rank.value }}" required />
+                                                        <label class="fr-label" for="user-level-{{ rank.value|slug }}">{{ rank.value }}</label>
+                                                    </div>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </div>
+                                            <p id="user-level-input-error" class="fr-error-text">Veuillez s&eacute;lectionner un r&ocirc;le pour cet utilisateur.</p>
+                                        </fieldset>
+                                    </div>
+                                    {% if user.rank is same as(enum(rankEnumFQCN).ADMINGN) and organizationsAssociationsForUserForm is defined and organizationsAssociationsForUserForm|length > 0 %}
+                                    <div id="user-organizations-associations-fieldset" class="fr-form-group fr-mt-2w" hidden>
+                                        <fieldset class="fr-fieldset" role="group">
+                                            <legend class="fr-fieldset__legend fr-text--regular">Administration des regroupements de collectivit&eacute;s</legend>
+                                            <p class="fr-hint-text">Lorsque le membre est <strong>administrateur</strong> du domaine, vous pouvez l&rsquo;autoriser &agrave; administrer un ou plusieurs regroupements de domains.</p>
+                                            <div class="fr-fieldset__content">
+                                                {% for assoc in organizationsAssociationsForUserForm %}
+                                                <div class="fr-checkbox-group">
+                                                    <input type="checkbox" class="user-organizations-association-cb" name="user-organizations-associations[]" value="{{ assoc.uuid }}" id="oa-{{ assoc.uuid }}" />
+                                                    <label class="fr-label" for="oa-{{ assoc.uuid }}">{{ assoc.name }}</label>
+                                                </div>
+                                                {% endfor %}
+                                            </div>
+                                        </fieldset>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% if helper.isGemelEnabled %}
+                                <div id="mailbox" class="fr-tabs__panel" role="tabpanel" aria-labelledby="mailbox-tab" tabindex="0">
+                                    {% if isMailDomain %}
+                                    <div class="fr-checkbox-group checkbox-activate-mailbox">
+                                        <input type="checkbox" id="user-mailbox" name="user-mailbox" />
+                                        <label class="fr-label" for="user-mailbox">Activer la bo&icirc;te mail</label>
+                                    </div>
+                                    <div class="fr-highlight mailbox-already-active fr-ml-0">
+                                        La bo&icirc;te mail de cet utilisateur est activ&eacute;e
+                                    </div>
+                                    {% else %}
+                                    <div class="fr-alert fr-alert--info fr-alert--sm">
+                                        <p>Information&nbsp;:&nbsp;Ce domaine n'est pas configur&eacute; dans GEMEL et ne permet donc pas la gestion des bo&icirc;tes emails.</p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                                {% if user.rank is same as(enum(rankEnumFQCN).ADMINGN) %}
+                                <div id="access" class="fr-tabs__panel" role="tabpanel" aria-labelledby="access-tab" tabindex="0">
+                                    <input type="hidden" id="userDescription" name="user-description" value="" />
+                                    <div class="fr-form-group">
+                                        <div class="fr-fieldset">
+                                            {% if applications is empty %}
+                                                Aucune application enregistrée
+                                            {% else %}
+                                                <div class="fr-fieldset__content">
+                                                    {% for application in applications %}
+                                                    <div class="fr-checkbox-group">
+                                                        <input type="checkbox" id="application_{{ application.code }}" name="user-application[]" value="{{ application.code }}" />
+                                                        <label class="fr-label" for="application_{{ application.code }}">
+                                                            {{ application.name }}
+                                                            <span class="fr-hint-text">{{ application.description }}</span>
+                                                        </label>
+                                                    </div>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="history" class="fr-tabs__panel" role="tabpanel" aria-labelledby="history-tab" tabindex="0">
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="fr-modal__footer">
+                            <ul class="fr-btns-group fr-btns-group--right fr-btns-group--sm fr-btns-group--inline-reverse fr-btns-group--inline-lg fr-btns-group--icon-left">
+                                <li><button class="fr-btn fr-icon-checkbox-line" type="submit">Enregistrer</button></li>
+                                <li><button class="fr-btn fr-icon-close-circle-line fr-btn--secondary" aria-controls="userEditionModal">Annuler</button></li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</dialog>
